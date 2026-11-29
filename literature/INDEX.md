@@ -5,7 +5,7 @@ For how to search for papers, see [search-log.md](search-log.md). For papers gro
 
 <!-- GENERATED BELOW -->
 
-_205 sources. Regenerated 2026-11-15 by `literature/_tools/regenerate.sh`._
+_206 sources. Regenerated 2026-11-29 by `literature/_tools/regenerate.sh`._
 
 | Key | Year | Title | Methods | Review sections | Relevance | Peer-reviewed | Read by |
 |---|---|---|---|---|---|---|---|
@@ -36,6 +36,7 @@ _205 sources. Regenerated 2026-11-15 by `literature/_tools/regenerate.sh`._
 | [`bradbury2014economic`](papers/bradbury2014economic/note.md) | 2014 | Economic viability of energy storage systems based on price arbitrage potential in real-time U.S. electricity markets | deterministic-lp-milp | reservoir-sizing-capacity, price-volatility | medium | true |  |
 | [`bueno2023impact`](papers/bueno2023impact/note.md) | 2023 | Impact of environmental constraints in hydrothermal energy planning | sddp-time-series, benders-decomposition, uncertainty-modelling | modelling-phs-plants | medium | false |  |
 | [`byrne2016estimating`](papers/byrne2016estimating/note.md) | 2016 | Estimating potential revenue from electrical energy storage in PJM | deterministic-lp-milp | market-participation | medium | true |  |
+| [`castelletti2010`](papers/castelletti2010/note.md) | 2010 | Tree-based reinforcement learning for optimal water reservoir operation | sdp, dynamic-programming, adp-reinforcement-learning | modelling-phs-plants | background | true |  |
 | [`chancelier2026optimal`](papers/chancelier2026optimal/note.md) | 2026 | Optimal operation and valuation of electricity storage systems in intraday markets | sddp-markov-chain, risk-averse-cvar, uncertainty-modelling | reservoir-sizing-capacity, market-participation | medium | true |  |
 | [`chazarra2016stochastic`](papers/chazarra2016stochastic/note.md) | 2016 | Stochastic optimization model for the weekly scheduling of a hydropower system in day-ahead and secondary regulation reserve markets | multistage-scenario-trees, deterministic-lp-milp, hydro-production-function | market-participation, modelling-phs-plants | high | true |  |
 | [`chazarra2017`](papers/chazarra2017/note.md) | 2017 | Optimal Energy and Reserve Scheduling of Pumped-Storage Power Plants Considering Hydraulic Short-Circuit Operation | deterministic-lp-milp, hydro-production-function | modelling-phs-plants, market-participation, electricity-markets, phs-technology, reservoir-sizing-capacity | high | true |  |

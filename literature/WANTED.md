@@ -70,3 +70,11 @@ These are precedents for our weekly LP. None found so far combines an LP, pumped
 | Li et al. (2023). *Hydropower preventive maintenance scheduling in a deregulated market*. EPSR 221, 109379 | follow-up to `helseth2018optimal` and `li2022solving` | not open access |
 | Wahid (2017). *River optimisation: short-term hydro-bidding under uncertainty*. PhD thesis (open on HAL) | the hydro-bidding example used by `downward2020stochastic`; interpolation between Markov states | open; not filed |
 | Schäffer, Korpås & Bakken (2023). *Implications of environmental constraints in hydropower scheduling for a power system with limited grid and reserve capacity*. Energy Systems. DOI 10.1007/s12667-023-00594-z | environmental constraints together with reserve requirements | open access; downloaded and dropped because it does not use SDDP |
+
+## Added 2026-11-29: cited in the theory chapter, no copy in the library
+| Source | Status | Where to get it |
+|---|---|---|
+| `castelletti2010` Castelletti, Galelli, Restelli and Soncini-Sessa (2010), WRR 46, W09507 | Note written from the publisher's free-access page; `paper.pdf` and `paper.txt` missing because Wiley refuses automatic download | Free access: https://doi.org/10.1029/2009WR008898 (download the PDF by hand) |
+| `cervellera2006` Cervellera, Chen and Wen (2006), EJOR 171(3), 1139-1151 | Not read. Closed access, no abstract in OpenAlex. Cited once in the SDP section | ScienceDirect through NTNU: https://doi.org/10.1016/j.ejor.2005.01.022 |
+| `bellman1957` Bellman (1957), *Dynamic Programming*, Princeton University Press | Book, not read. Cited for the principle of optimality without a page. The same statement is in `bellman1954theory` p. 504, which is in the library and, since 2026-11-29, in Zotero | University library |
+| `lundgren2010` Lundgren, Rönnqvist and Värbrand (2010), *Optimization*, Studentlitteratur | Book, only a note in the library. Cited for linear programming and duality; the dual problem written in the theory chapter has not been checked against it | The group's own copy |

@@ -1,6 +1,6 @@
 ---
 bibkey: bellman1954theory
-bibkey_provisional: true
+bibkey_provisional: false   # in Zotero and references.bib since 2026-11-29
 title: "The Theory of Dynamic Programming"
 authors: "Richard Bellman"
 year: 1954
