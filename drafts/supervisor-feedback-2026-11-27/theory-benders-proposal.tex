@@ -1,0 +1,56 @@
+% DRAFT (Claude, 2026-11-29, Anders): proposal for the section "Benders Decomposition".
+% Every sentence already in the section is kept. Lines marked NEW 2026-11-29 with the cut, the master problem and the bounds are added.
+
+\subsection{Benders Decomposition}
+\label{subsec:benders_decomposition}
+
+Benders decomposition is an optimisation technique that
+divides a large optimisation problem into a master problem
+and one or more subproblems. The master problem determines
+a subset of decision variables, while the subproblems
+evaluate the consequences of these decisions. Information
+from the subproblems is returned to the master problem
+through additional linear constraints, known as
+\textit{Benders cuts}, which progressively improve its
+representation of the original problem
+\parencite[pp.~238--239, 242--246]{benders1962}.
+
+For linear problems, optimality cuts
+can be generated from the dual solutions of the
+subproblems.
+% NEW (Claude, 2026-11-28, Anders): the link from duality to the cuts, moved here from the section on the dual problem. Draft.
+The slope of a cut is obtained from the dual variables of the constraints that link the master problem and the subproblem. These dual variables measure how the optimal value of the subproblem changes when the master decision changes the right-hand side of the linking constraints.
+% NEW (Claude, 2026-11-29, Anders): the two-stage problem taken up again, so that the recourse function and the cuts are tied together here. Draft.
+In a two-stage stochastic problem, the master problem contains the first-stage decisions and the subproblems are the second-stage problems of the scenarios \parencite[p.~182]{birgeLouveaux2011}. The cuts then approximate the recourse function, which is also called the future cost function. % src: pereira1991 pp. 361-362; birgeLouveaux2011 p. 182
+% CHANGED (2026-11-29, Anders): "Under the relevant LP assumptions," removed; the assumption used is named in the next sentence.
+
+% NEW (Claude, 2026-11-29, Anders): the optimality cut and the master problem written out in the notation of the two-stage problem. Draft.
+Let $\hat{x}$ be a trial first-stage decision, and let scenario $k=1,\ldots,K$ have probability $p_k$ and second-stage data $q_k$, $h_k$ and $T_k$. Solving the second-stage problem in \eqref{eq:second_stage} for $\hat{x}$ in each scenario gives the dual variables $\lambda_k$ of the constraints $Wy=h_k-T_k\hat{x}$. These define the optimality cut
+\begin{equation}
+\mathcal{Q}(x)\;\ge\;\sum_{k=1}^{K}p_k\,\lambda_k^{\top}(h_k-T_kx)\;=\;\mathcal{Q}(\hat{x})+g^{\top}(x-\hat{x}),\qquad g=-\sum_{k=1}^{K}p_k\,T_k^{\top}\lambda_k,
+\label{eq:benders_cut}
+\end{equation}
+which holds for all $x$ and is tight at $\hat{x}$. The cut is thus given by the value of the recourse function at the trial decision and a slope $g$ computed from the dual variables. The master problem replaces the recourse function by a variable $\alpha$ that is bounded by the cuts found so far,
+\begin{equation}
+\begin{array}{@{}l@{\quad}l@{}}
+\min & c^{\top}x+\alpha\\[1ex]
+\text{s.t.} & Ax=b,\quad x\ge 0,\\[1ex]
+ & \alpha\ge\mathcal{Q}(\hat{x}_{\ell})+g_{\ell}^{\top}(x-\hat{x}_{\ell}),\quad \ell=1,\ldots,L,
+\end{array}
+\label{eq:benders_master}
+\end{equation}
+where $\hat{x}_{\ell}$ and $g_{\ell}$ are the trial decision and the slope of cut $\ell$ \parencites[pp.~183--184]{birgeLouveaux2011}[pp.~362--363]{pereira1991}. % src: birgeLouveaux2011 eqs. (1.2)-(1.7), pp. 183-184 (master program with optimality cuts built from the simplex multipliers of the second-stage problems, weighted by the scenario probabilities); pereira1991 eqs. (7)-(11), pp. 362-363 (the scalar variable alpha bounded by hyperplanes from the dual variables). The form with value and slope is the same cut rewritten around the trial decision; the rewriting is ours. The dual variables are called lambda here to avoid a clash with the transition probabilities pi.
+
+These cuts form supporting hyperplanes that provide
+lower approximations of convex future cost functions.
+% NEW (Claude, 2026-11-28 and 2026-11-29, Anders): why the cuts are valid. Draft.
+With fixed recourse, the recourse function is convex, so a linear function built from its value and slope at one point never lies above it \parencites[p.~107]{birgeLouveaux2011}[p.~69]{boydVandenberghe2004}. In a maximisation problem the recourse function is concave, and the cuts lie on or above it. % src: boydVandenberghe2004 p. 69; birgeLouveaux2011 p. 107
+% NEW (Claude, 2026-11-29, Anders): where the two bounds come from. Draft.
+The master problem contains only some of the cuts, so its optimal value is a lower bound on the optimal cost. Evaluating the recourse function at the solution of the master problem gives an upper bound. % src: pereira1991 eqs. (12)-(13), pp. 363-364
+The approximations are refined by iteratively solving
+the master problem and subproblems until the upper
+and lower bounds on the optimal objective value are
+sufficiently close
+\parencite[pp.~361--364]{pereira1991}.
+
+
