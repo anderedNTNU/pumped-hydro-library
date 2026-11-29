@@ -1,0 +1,499 @@
+% DRAFT (Claude, 2026-11-29, Anders): proposal for text additions to the SDDP section and the Markov subsection.
+% Every existing sentence and all figures are unchanged. Lines marked NEW 2026-11-29 are added.
+
+\subsection{Stochastic Dual Dynamic Programming}
+\label{subsec:stochastic_dual_dynamic_programming}
+
+Stochastic dual dynamic programming (SDDP) is a
+decomposition-based optimisation method for solving
+large-scale multistage stochastic programming problems.
+The method builds on stochastic dynamic programming
+and Benders decomposition. Instead of explicitly
+evaluating future cost functions for every possible state,
+SDDP uses approximations that are improved iteratively.
+This avoids the need for explicit state discretisation,
+which is a major computational limitation of conventional
+dynamic programming
+\parencite[p.~359]{pereira1991}.
+
+The following description considers the classical
+cost-minimisation formulation of SDDP. In this setting,
+expected future cost functions are approximated using
+piecewise-linear functions constructed from Benders cuts.
+The cuts are generated using dual information from linear
+programming subproblems and provide lower approximations
+of the future cost functions. As additional cuts are
+generated, these approximations are progressively tightened
+\parencite[pp.~361--367]{pereira1991}.
+% NEW (Claude, 2026-11-28, Anders): the convexity requirement, moved here from the paragraph on nonlinear and integer problems. Draft.
+The cuts are only valid when the future cost functions are convex. SDDP therefore requires convex stage problems, and integer variables cannot be included directly \parencite[p.~938]{helseth2016}.
+For profit-maximisation problems, the corresponding
+approximations provide upper bounds on future profits,
+and the directions of the optimality bounds are reversed
+\parencite[pp.~5, 7--8]{tilmant2008}.
+
+% NEW (Claude, 2026-11-29, Anders): the stage problem with alpha and the cuts, and how a cut is built. Written as maximisation, as the two recursions above and the figures. Draft.
+Written as a maximisation problem, in line with the recursion in \eqref{eq:sdp_recursion}, the stage problem of SDDP in stage $t$ with incoming state $z_t$ and outcome $\xi_t$ is
+\begin{equation}
+\begin{array}{@{}l@{\quad}l@{}}
+\max & f_t(z_t,x_t,\xi_t)+\beta\,\alpha\\[1ex]
+\text{s.t.} & z_{t+1}=g_t(z_t,x_t,\xi_t),\\[1ex]
+ & \alpha\le\hat{Q}_{\ell}+\lambda_{\ell}^{\top}(z_{t+1}-\hat{z}_{\ell}),\quad \ell=1,\ldots,L.
+\end{array}
+\label{eq:sddp_stage}
+\end{equation}
+The variable $\alpha$ represents the expected value of the later stages and is bounded from above by the cuts. Cut $\ell$ is built in the backward pass from a trial state $\hat{z}_{\ell}$ reached in the forward pass. Stage $t+1$ is solved from this state for every outcome $j=1,\ldots,J$ with probability $p_j$. This gives the optimal values $\hat{F}_j$ and the slopes $\lambda_j$, which are the dual variables of the constraints that fix the incoming state. The cut has the value $\hat{Q}_{\ell}=\sum_{j}p_j\hat{F}_j$ and the slope $\lambda_{\ell}=\sum_{j}p_j\lambda_j$ \parencite[pp.~365--367]{pereira1991}. % src: pereira1991 pp. 365-367 (for each trial state the next stage is solved for every scenario, and the expected multiplier gives one supporting hyperplane of the expected future cost function); helseth2016 eqs. (2), (9), (14)-(16), pp. 938-939 (the same in maximisation form, with the future profit variable alpha bounded by cuts built from dual values)
+
+% NEW (Claude, 2026-11-29, Anders): single-cut against multicut, which chapter 6 relies on. Draft.
+This is the single-cut approach. The expectation is taken when the cut is built, and one variable $\alpha$ represents the expected future value. In the multicut approach a separate cut and a separate variable are kept for each outcome, and the expectation is taken in the objective function. Multicut gives the stage problem more information about the value functions but increases the number of variables and cuts \parencite[p.~520]{fullnerRebennack2025}. % src: fullnerRebennack2025 Sec. 21.2.1, p. 520
+
+The SDDP algorithm operates iteratively through forward
+and backward passes. During the forward pass, the
+optimisation problem is solved sequentially using the
+current approximations of future cost functions.
+Uncertain outcomes are sampled to generate trajectories
+of state variables and corresponding decisions.
+During the backward pass, the optimisation proceeds from
+the final stage towards the initial stage. The stage
+problems are solved using states obtained during the
+forward pass, and dual solutions are used to construct
+additional cuts that improve the approximations of
+future cost functions. These two procedures are repeated
+to progressively refine the decision policy
+\parencite[pp.~365--368]{pereira1991}.
+
+The solution quality can be evaluated by comparing
+bounds on the optimal objective value. For a
+cost-minimisation problem, the approximated future cost
+functions provide a lower bound on the optimal objective
+value. The expected cost of a feasible decision policy
+provides an upper bound, which can be estimated through
+simulation. Since the simulated estimate is subject to
+statistical uncertainty, this must be considered when
+assessing the remaining optimality gap
+\parencite[p.~67]{shapiro2011}.
+
+The classical SDDP formulation assumes linear stage
+problems and stagewise-independent uncertainty.
+However, certain forms of temporal dependence can be
+handled by introducing additional state variables.
+The validity of the approximations and the convergence
+properties therefore depend on the mathematical structure
+of the optimisation problem and the assumptions underlying
+the algorithm
+\parencite[pp.~63--68]{shapiro2011}.
+
+The overall structure of the SDDP algorithm is illustrated
+in Figure~\ref{fig:sddp_original}, showing the iterative
+interaction between the forward and backward passes.
+
+% REVIEW (Claude 2026-11-08): this figure shows standard SDDP with stagewise-independent uncertainty: xi is sampled "independent of week 1", and one averaged cut is added per week. Its caption, however, says "simplified Markov-chain SDDP ... state-dependent cuts ... transition probabilities". Change the caption to standard SDDP. Forward-pass step 4 says "Sample omega_4", while the other steps use xi.
+% Original SDDP illustration (stagewise independent uncertainty). Requires in the preamble
+%   \usepackage{amsmath,amssymb}
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta,calc,backgrounds}
+\begin{figure}[H]
+\centering
+\definecolor{fwc}{RGB}{24,95,165}
+\definecolor{bwc}{RGB}{216,90,48}
+\definecolor{ubc}{RGB}{15,110,86}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  ftitle/.style={font=\fontsize{10}{12}\selectfont\bfseries},
+  fs/.style={font=\fontsize{9}{11}\selectfont},
+  ffs/.style={font=\fontsize{8}{9.6}\selectfont},
+  head/.style={font=\fontsize{9}{11}\selectfont\bfseries},
+  st/.style={circle,draw=gray!55,fill=white,minimum size=7.5mm,inner sep=0pt,font=\fontsize{9}{11}\selectfont},
+  fw/.style={st,draw=fwc,fill=fwc!12,very thick},
+  bw/.style={st,draw=bwc,fill=bwc!12,very thick},
+  ub/.style={st,draw=ubc,fill=ubc!12,very thick},
+  dimst/.style={st,draw=gray!25,text=gray!35},
+  avg/.style={circle,draw=bwc,fill=white,very thick,minimum size=5.2mm,inner sep=0pt,font=\fontsize{9}{11}\selectfont,text=bwc},
+  trans/.style={gray!30},
+  fwarrow/.style={-{Stealth[length=2.4mm]},very thick,fwc},
+  cutarrow/.style={-{Stealth[length=1.6mm]},bwc!65,dashed},
+  stepc/.style={circle,draw,thick,inner sep=0pt,minimum size=4.2mm,font=\fontsize{7}{8.4}\selectfont\bfseries},
+  leg/.style={anchor=west,text width=7.0cm,font=\fontsize{8}{9.6}\selectfont,align=left},
+]
+
+%================ (a) Forward pass ================
+\node[ftitle] at (3.3,2.3) {(a) Forward pass};
+\draw[-{Stealth[length=2mm]},fwc,thick] (-0.3,1.85) -- (6.9,1.85);
+
+\foreach \w/\x in {1/0,2/2.2,3/4.4,4/6.6}{
+  \node[head] at (\x,0.85) {Week \w};
+  \node[stepc,draw=fwc,text=fwc] at (\x,1.4) {\w};
+}
+\foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+  \node[fs,anchor=east] at (-0.55,\y) {$\xi=\s$};
+}
+
+\node[dimst] (a11) at (0,0)    {1};
+\node[fw]    (a12) at (0,-1.2) {2};
+\node[dimst] (a13) at (0,-2.4) {3};
+\foreach \w/\x in {2/2.2,3/4.4,4/6.6}{
+  \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+    \node[st] (a\w\s) at (\x,\y) {\s};
+  }
+}
+\node[fw] at (a23) {3};
+\node[fw] at (a31) {1};
+\node[fw] at (a42) {2};
+
+\begin{pgfonlayer}{background}
+  \foreach \j in {1,2,3}{ \draw[trans] (a12) -- (a2\j); }
+  \foreach \i in {1,2,3}{ \foreach \j in {1,2,3}{
+    \draw[trans] (a2\i) -- (a3\j);
+    \draw[trans] (a3\i) -- (a4\j);
+  } }
+\end{pgfonlayer}
+\draw[fwarrow] (a12) -- (a23);
+\draw[fwarrow] (a23) -- (a31);
+\draw[fwarrow] (a31) -- (a42);
+
+\node[fs,text=fwc] at (0,-3.2)   {$V^{\mathrm{init}}$};
+\node[fs,text=fwc] at (2.2,-3.2) {$\widehat{v}_2$};
+\node[fs,text=fwc] at (4.4,-3.2) {$\widehat{v}_3$};
+\node[fs,text=fwc] at (6.6,-3.2) {$\widehat{v}_4$};
+
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-4.0) {1};
+\node[leg] at (-1.0,-4.0) {Solve week 1 with the known realization and incoming volume $V^{\mathrm{init}}$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-4.8) {2};
+\node[leg] at (-1.0,-4.8) {Sample $\xi_2$ with probabilities $p_\xi$, independent of week 1, and solve week 2 with the trial volume $\widehat{v}_2$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-5.6) {3};
+\node[leg] at (-1.0,-5.6) {Sample $\xi_3$ and solve week 3 with the trial volume $\widehat{v}_3$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-6.4) {4};
+\node[leg] at (-1.0,-6.4) {Sample $\omega_4$ and solve week 4 with $\widehat{v}_4$. The discounted path profit contributes to a Monte Carlo estimate of the policy's expected profit};
+
+%================ (b) Backward pass ================
+\begin{scope}[xshift=9.0cm]
+\node[ftitle] at (3.3,2.3) {(b) Backward pass};
+\draw[-{Stealth[length=2mm]},bwc,thick] (6.9,1.85) -- (-0.3,1.85);
+
+\foreach \w/\x in {1/0,2/2.2,3/4.4,4/6.6}{
+  \node[head] at (\x,0.85) {Week \w};
+}
+\node[stepc,draw=ubc,text=ubc] at (0,1.4)   {4};
+\node[stepc,draw=bwc,text=bwc] at (2.2,1.4) {3};
+\node[stepc,draw=bwc,text=bwc] at (4.4,1.4) {2};
+\node[stepc,draw=bwc,text=bwc] at (6.6,1.4) {1};
+\foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+  \node[fs,anchor=east] at (-0.55,\y) {$\xi=\s$};
+}
+
+\node[dimst] (b11) at (0,0)    {1};
+\node[ub]    (b12) at (0,-1.2) {2};
+\node[dimst] (b13) at (0,-2.4) {3};
+\foreach \w/\x in {2/2.2,3/4.4,4/6.6}{
+  \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+    \node[bw] (b\w\s) at (\x,\y) {\s};
+  }
+}
+
+\node[avg] (s4) at (5.5,-1.2) {$\Sigma$};
+\node[avg] (s3) at (3.3,-1.2) {$\Sigma$};
+\node[avg] (s2) at (1.1,-1.2) {$\Sigma$};
+
+\foreach \j in {1,2,3}{
+  \draw[cutarrow] (b4\j) -- (s4);
+  \draw[cutarrow] (s4) -- (b3\j);
+  \draw[cutarrow] (b3\j) -- (s3);
+  \draw[cutarrow] (s3) -- (b2\j);
+  \draw[cutarrow] (b2\j) -- (s2);
+}
+\draw[cutarrow] (s2) -- (b12);
+
+\node[fs,text=ubc] at (0,-3.2)   {$V^{\mathrm{init}}$};
+\node[fs,text=bwc] at (2.2,-3.2) {$\widehat{v}_2$};
+\node[fs,text=bwc] at (4.4,-3.2) {$\widehat{v}_3$};
+\node[fs,text=bwc] at (6.6,-3.2) {$\widehat{v}_4$};
+
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-4.0) {1};
+\node[leg] at (-1.0,-4.0) {Solve week 4 for every realization at $\widehat{v}_4$, average the cuts with $p_\xi$ ($\Sigma$) and add one cut to $\mathcal{L}_4$};
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-4.8) {2};
+\node[leg] at (-1.0,-4.8) {Solve week 3 for every realization at $\widehat{v}_3$ using $\mathcal{L}_4$, and add one averaged cut to $\mathcal{L}_3$};
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-5.6) {3};
+\node[leg] at (-1.0,-5.6) {Solve week 2 for every realization at $\widehat{v}_2$ using $\mathcal{L}_3$, and add one averaged cut to $\mathcal{L}_2$};
+\node[stepc,draw=ubc,text=ubc] at (-1.3,-6.4) {4};
+\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_2$ to obtain the upper bound $\overline{z}$};
+\end{scope}
+
+%================ (c) Cut approximation ================
+\node[ftitle] at (7.2,-7.3) {(c) Cut approximation of the expected future value $\alpha_{t+1}$};
+\begin{scope}[shift={(3.7,-12.25)}]
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (7.4,0);
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (0,4.5);
+  \node[fs] at (3.6,-0.75) {End-of-week volume $v_t$};
+  \node[fs,rotate=90] at (-0.45,2.2) {$\alpha_{t+1}$};
+
+  \begin{scope}
+    \clip (0,0) rectangle (7,4.3);
+    \draw[gray!60,dashed,thick] (0,4.0) -- (7,4.0);
+    \draw[gray!70,densely dashed,thick,domain=0:7,samples=60] plot (\x,{3.6-3.2*exp(-0.45*\x)});
+    \draw[bwc!55] (0,0.6416) -- (7,7.0683);
+    \draw[bwc!55] (0,1.4445) -- (7,4.5735);
+    \draw[bwc!55] (0,2.3604) -- (7,3.6323);
+    \draw[bwc,line width=1.6pt] (0,0.6416) -- (1.704,2.206) -- (3.452,2.988) -- (7,3.6323);
+  \end{scope}
+  \node[ffs,text=gray!80,anchor=south west] at (0.05,4.0) {Upper bound before any cuts};
+
+  \foreach \a/\fa/\n in {1.0/1.5597/1, 2.6/2.6067/2, 4.6/3.1962/3}{
+    \draw[gray!60,dotted,thick] (\a,0) -- (\a,\fa);
+    \fill[bwc] (\a,\fa) circle (2pt);
+    \node[ffs,below] at (\a,-0.02) {$n=\n$};
+  }
+
+  \draw[gray!70,densely dashed,thick] (4.3,1.35) -- (4.9,1.35);
+  \node[ffs,anchor=west] at (5.0,1.35) {True value, unknown};
+  \draw[bwc!55] (4.3,0.95) -- (4.9,0.95);
+  \node[ffs,anchor=west] at (5.0,0.95) {Averaged cut from iteration $n$};
+  \draw[bwc,line width=1.6pt] (4.3,0.55) -- (4.9,0.55);
+  \node[ffs,anchor=west] at (5.0,0.55) {Lowest cut, used by $\alpha$};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Illustration of a simplified Markov-chain SDDP
+algorithm for four weeks and three Markov states.
+(a) The forward pass follows one sampled Markov-state path
+and stores trial volumes.
+(b) The backward pass constructs state-dependent cuts
+using the trial volumes and transition probabilities.
+(c) The cuts form a piecewise-linear upper approximation
+of the expected profit-to-go function for one Markov state.}
+\label{fig:sddp_original}
+\end{figure}
+
+\subsection{Representation of Uncertainty in SDDP}
+\label{subsec:representation_of_uncertainty}
+
+Classical stochastic dual dynamic programming (SDDP)
+commonly assumes that uncertain parameters are independent
+across decision stages. However, many stochastic processes
+exhibit temporal dependence, meaning that the distribution
+of future outcomes may depend on previously observed
+conditions. The Markov property allows this dependence
+to be represented through the current state, provided
+that the state contains sufficient information to
+describe the future evolution of the process
+\parencite[pp.~650, 652]{lohndorf2019}.
+
+\subsubsection{Markov Representation}
+
+Markov-chain SDDP (MC-SDDP) represents temporally
+dependent uncertainty using a finite number of discrete
+Markov states. For example, electricity prices can be
+divided into low, medium, and high price states.
+Transition probabilities describe the likelihood of
+moving from one state to another.
+
+% REVIEW (Claude 2026-11-08): ch. 6 rests on the choice between one cut per (week, state) and one cut per successor state (multi-cut), D-012. The theory never introduces this choice. Two or three sentences would do: single-cut vs multi-cut (birgeLouveaux2011 pp. 198-200; fullnerRebennack2025 p. 520), and why one shared cut per week is valid only under stagewise independence (philpott2012 p. 6). Material: knowledge/topics/sddp.md.
+At each decision stage, a separate approximation of
+the future value function is maintained for each Markov
+state. During the backward pass, transition probabilities
+are used to weight the contributions from possible
+successor states when constructing Benders cuts for
+the expected future value functions
+\parencite[pp.~495--497]{fullnerRebennack2025}.
+% NEW (Claude, 2026-11-29, Anders): the single-cut formulas with transition probabilities. Draft.
+With the single-cut approach, the cut added for state $m$ in stage $t$ has the value $\hat{Q}_{\ell}=\sum_{m'}\pi_{mm'}\hat{F}_{m'}$ and the slope $\lambda_{\ell}=\sum_{m'}\pi_{mm'}\lambda_{m'}$, where $\hat{F}_{m'}$ and $\lambda_{m'}$ are obtained by solving stage $t+1$ in state $m'$ from the trial state. The computational effort grows linearly with the number of Markov states \parencite[p.~499]{fullnerRebennack2025}. % src: fullnerRebennack2025 p. 499 (cuts are derived for each state's value function separately; only the transition probabilities enter the intercept and gradient formulas; effort grows linearly with the number of Markov states)
+
+
+% REVIEW (Claude 2026-11-08): (a) This figure still shows the multi-cut variant: week 3 is solved "using L_{4,omega'} weighted by pi", and panel (c) shows alpha_{t+1,omega'} per successor state. Since D-012, ch. 6 uses one cut per (week, Markov state): solve week s+1 in every state at the trial volume, then for each state m of week s add ONE cut, the pi-weighted average of the successor cuts, to L_{s,m}. Panel (c) then shows alpha_{s,m}. (b) Notation differs from ch. 6 and the glossary. The figure uses t, omega, xi, pi^1_{omega_1 omega'}, v_{1,K,omega_1} and M-bar; ch. 6 uses s (week), m/m' (Markov state), F_{s,m}, alpha_{s,m} and L_{s,m}. Align them so the reader sees the same symbols in both chapters. Claude can redraw this if you want.
+% SDDP illustration. Requires in the preamble
+%   \usepackage{amsmath,amssymb}
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta,calc,backgrounds}
+\begin{figure}[H]
+\centering
+\definecolor{fwc}{RGB}{24,95,165}
+\definecolor{bwc}{RGB}{216,90,48}
+\definecolor{ubc}{RGB}{15,110,86}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={circle,draw=gray!55,fill=white,minimum size=7.5mm,inner sep=0pt,font=\fontsize{9}{11}\selectfont},
+  fw/.style={st,draw=fwc,fill=fwc!12,very thick},
+  bw/.style={st,draw=bwc,fill=bwc!12,very thick},
+  ub/.style={st,draw=ubc,fill=ubc!12,very thick},
+  dimst/.style={st,draw=gray!25,text=gray!35},
+  trans/.style={gray!30},
+  fwarrow/.style={-{Stealth[length=2.4mm]},very thick,fwc},
+  cutarrow/.style={-{Stealth[length=1.6mm]},bwc!60,dashed},
+  stepc/.style={circle,draw,thick,inner sep=0pt,minimum size=4.2mm,font=\fontsize{7}{8.4}\selectfont\bfseries},
+  head/.style={font=\fontsize{9}{11}\selectfont\bfseries},
+  leg/.style={anchor=west,text width=6.2cm,font=\fontsize{8}{9.6}\selectfont,align=left},
+]
+
+%================ (a) Forward pass ================
+\node[font=\fontsize{10}{12}\selectfont\bfseries] at (2.7,2.3) {(a) Forward pass};
+\draw[-{Stealth[length=2mm]},fwc,thick] (-0.3,1.85) -- (5.7,1.85);
+
+\foreach \w/\x in {1/0,2/1.8,3/3.6,4/5.4}{
+  \node[head] at (\x,0.85) {Week \w};
+  \node[stepc,draw=fwc,text=fwc] at (\x,1.4) {\w};
+}
+\foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+  \node[font=\fontsize{9}{11}\selectfont,anchor=east] at (-0.55,\y) {$\omega=\s$};
+}
+
+\node[dimst] (a11) at (0,0)    {1};
+\node[fw]    (a12) at (0,-1.2) {2};
+\node[dimst] (a13) at (0,-2.4) {3};
+\foreach \w/\x in {2/1.8,3/3.6,4/5.4}{
+  \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+    \node[st] (a\w\s) at (\x,\y) {\s};
+  }
+}
+% forward path nodes on top
+\node[fw] at (a23) {3};
+\node[fw] at (a31) {1};
+\node[fw] at (a42) {2};
+
+\begin{pgfonlayer}{background}
+  \foreach \j in {1,2,3}{ \draw[trans] (a12) -- (a2\j); }
+  \foreach \i in {1,2,3}{ \foreach \j in {1,2,3}{
+    \draw[trans] (a2\i) -- (a3\j);
+    \draw[trans] (a3\i) -- (a4\j);
+  } }
+\end{pgfonlayer}
+\draw[fwarrow] (a12) -- (a23);
+\draw[fwarrow] (a23) -- (a31);
+\draw[fwarrow] (a31) -- (a42);
+
+\node[fwc,font=\fontsize{9}{11}\selectfont] at (0,-3.2)   {$V^{\mathrm{init}}$};
+\node[fwc,font=\fontsize{9}{11}\selectfont] at (1.8,-3.2) {$\widehat{v}_2$};
+\node[fwc,font=\fontsize{9}{11}\selectfont] at (3.6,-3.2) {$\widehat{v}_3$};
+\node[fwc,font=\fontsize{9}{11}\selectfont] at (5.4,-3.2) {$\widehat{v}_4$};
+
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-4.0) {1};
+\node[leg] at (-1.0,-4.0) {Solve week 1 in the given state $\omega_1$ with incoming volume $V^{\mathrm{init}}$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-4.8) {2};
+\node[leg] at (-1.0,-4.8) {Sample $\omega_2$ with $\pi^1_{\omega_1\omega'}$ and solve week 2 with the trial volume $\widehat{v}_2 = v_{1,K,\omega_1}$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-5.6) {3};
+\node[leg] at (-1.0,-5.6) {Sample $\omega_3$ and solve week 3 with the trial volume $\widehat{v}_3$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-6.4) {4};
+\node[leg] at (-1.0,-6.4) {Sample $\omega_4$ and solve week 4 with $\widehat{v}_4$. The discounted path profit gives the lower bound $\underline{z}$};
+
+%================ (b) Backward pass ================
+\begin{scope}[xshift=8.0cm]
+\node[font=\fontsize{10}{12}\selectfont\bfseries] at (2.7,2.3) {(b) Backward pass};
+\draw[-{Stealth[length=2mm]},bwc,thick] (5.7,1.85) -- (-0.3,1.85);
+
+\foreach \w/\x in {1/0,2/1.8,3/3.6,4/5.4}{
+  \node[head] at (\x,0.85) {Week \w};
+}
+\node[stepc,draw=ubc,text=ubc] at (0,1.4)   {4};
+\node[stepc,draw=bwc,text=bwc] at (1.8,1.4) {3};
+\node[stepc,draw=bwc,text=bwc] at (3.6,1.4) {2};
+\node[stepc,draw=bwc,text=bwc] at (5.4,1.4) {1};
+\foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+  \node[font=\fontsize{9}{11}\selectfont,anchor=east] at (-0.55,\y) {$\omega=\s$};
+}
+
+\node[dimst] (b11) at (0,0)    {1};
+\node[ub]    (b12) at (0,-1.2) {2};
+\node[dimst] (b13) at (0,-2.4) {3};
+\foreach \w/\x in {2/1.8,3/3.6,4/5.4}{
+  \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+    \node[bw] (b\w\s) at (\x,\y) {\s};
+  }
+}
+
+\foreach \i in {1,2,3}{ \foreach \j in {1,2,3}{
+  \draw[cutarrow] (b4\j) -- (b3\i);
+  \draw[cutarrow] (b3\j) -- (b2\i);
+} }
+\foreach \j in {1,2,3}{ \draw[cutarrow] (b2\j) -- (b12); }
+
+\node[ubc,font=\fontsize{9}{11}\selectfont] at (0,-3.2)   {$V^{\mathrm{init}}$};
+\node[bwc,font=\fontsize{9}{11}\selectfont] at (1.8,-3.2) {$\widehat{v}_2$};
+\node[bwc,font=\fontsize{9}{11}\selectfont] at (3.6,-3.2) {$\widehat{v}_3$};
+\node[bwc,font=\fontsize{9}{11}\selectfont] at (5.4,-3.2) {$\widehat{v}_4$};
+
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-4.0) {1};
+\node[leg] at (-1.0,-4.0) {Solve week 4 in every state at $\widehat{v}_4$ and add one cut to each $\mathcal{L}_{4,\omega}$};
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-4.8) {2};
+\node[leg] at (-1.0,-4.8) {Solve week 3 in every state at $\widehat{v}_3$ using $\mathcal{L}_{4,\omega'}$ weighted by $\pi$, and add one cut to each $\mathcal{L}_{3,\omega}$};
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-5.6) {3};
+\node[leg] at (-1.0,-5.6) {Solve week 2 in every state at $\widehat{v}_2$ using $\mathcal{L}_{3,\omega'}$ weighted by $\pi$, and add one cut to each $\mathcal{L}_{2,\omega}$};
+\node[stepc,draw=ubc,text=ubc] at (-1.3,-6.4) {4};
+\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_{2,\omega'}$ to obtain the upper bound $\overline{z}$};
+\end{scope}
+
+%================ (c) Cut approximation ================
+\node[font=\fontsize{10}{12}\selectfont\bfseries] at (6.1,-7.3) {(c) Cut approximation of $\alpha_{t+1,\omega'}$ for one Markov state $\omega'$};
+\begin{scope}[shift={(2.6,-12.25)}]
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (7.4,0);
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (0,4.5);
+  \node[font=\fontsize{9}{11}\selectfont] at (3.6,-0.75) {End-of-week volume $v_{t,K,\omega}$};
+  \node[font=\fontsize{9}{11}\selectfont,rotate=90] at (-0.45,2.2) {$\alpha_{t+1,\omega'}$};
+
+  \begin{scope}
+    \clip (0,0) rectangle (7,4.3);
+    \draw[gray!60,dashed,thick] (0,4.0) -- (7,4.0);
+    \draw[gray!70,densely dashed,thick,domain=0:7,samples=60] plot (\x,{3.6-3.2*exp(-0.45*\x)});
+    \draw[bwc!55] (0,0.6416) -- (7,7.0683);
+    \draw[bwc!55] (0,1.4445) -- (7,4.5735);
+    \draw[bwc!55] (0,2.3604) -- (7,3.6323);
+    \draw[bwc,line width=1.6pt] (0,0.6416) -- (1.704,2.206) -- (3.452,2.988) -- (7,3.6323);
+  \end{scope}
+  \node[gray!80,font=\fontsize{8}{9.6}\selectfont,anchor=south west] at (0.05,4.0) {$\overline{M}_{t+1}$ before any cuts};
+
+  \foreach \a/\fa/\n in {1.0/1.5597/1, 2.6/2.6067/2, 4.6/3.1962/3}{
+    \draw[gray!60,dotted,thick] (\a,0) -- (\a,\fa);
+    \fill[bwc] (\a,\fa) circle (2pt);
+    \node[font=\fontsize{8}{9.6}\selectfont,below] at (\a,-0.02) {$n=\n$};
+  }
+
+  \draw[gray!70,densely dashed,thick] (4.3,1.35) -- (4.9,1.35);
+  \node[font=\fontsize{8}{9.6}\selectfont,anchor=west] at (5.0,1.35) {True value, unknown};
+  \draw[bwc!55] (4.3,0.95) -- (4.9,0.95);
+  \node[font=\fontsize{8}{9.6}\selectfont,anchor=west] at (5.0,0.95) {Cut from iteration $n$};
+  \draw[bwc,line width=1.6pt] (4.3,0.55) -- (4.9,0.55);
+  \node[font=\fontsize{8}{9.6}\selectfont,anchor=west] at (5.0,0.55) {Lowest cut, used by $\alpha$};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Illustration of the Markov-chain SDDP algorithm for four weeks and three Markov states. (a) The forward pass follows one sampled path and stores the trial volumes. (b) The backward pass solves every Markov state at the trial volumes, starting in the last week, and adds one cut to each cut set. (c) The cuts form a piecewise linear upper approximation of the expected profit-to-go for one Markov state.}
+\label{fig:sddp}
+\end{figure}
+
+\subsubsection{Time-series Representation}
+
+Time-series SDDP (TS-SDDP) uses time-series models to
+describe how uncertain variables change over time.
+For example, reservoir inflow next week may depend
+on the inflow observed this week. An autoregressive
+model describes this relationship and includes a
+random component to account for unpredictable changes.
+
+% REVIEW (Claude 2026-11-08): "therefore cannot represent uncertain prices in the objective function" is stronger than the usual statement. Autoregressive prices in the objective would make the value function non-convex in the expanded state, so they cannot be handled by standard state expansion without losing convexity. That is why prices are usually given as a Markov chain. Check the wording against fullnerRebennack2025 pp. 490-491, 459 and lohndorf2019 pp. 652-653 (unverified).
+Relevant information from previous periods can be
+included in an extended system state. This allows
+temporal dependence to be represented through state
+variables and stochastic innovations, without requiring
+a finite set of discrete Markov states. The applicability
+of this approach depends on the structure of the
+stochastic process and the optimisation model. In
+particular, state expansion requires the uncertainty
+to enter the right-hand side of the stage problems
+through linear transitions, and therefore cannot
+represent uncertain prices in the objective function
+\parencites[pp.~652--653, 655]{lohndorf2019}[pp.~490--491]{fullnerRebennack2025}.
+
+Both approaches allow SDDP to account for uncertainty
+that is correlated over time. However, they increase
+computational complexity in different ways. MC-SDDP
+requires separate future value function approximations
+for different Markov states, while TS-SDDP introduces
+additional state variables to represent the time-series
+process. The choice between these approaches therefore
+depends on the representation of uncertainty and the
+computational requirements of the optimisation problem
+\parencites[secs.~14.1, 14.4]{fullnerRebennack2025}[pp.~653, 661]{lohndorf2019}.
+
+
+
+
+% REVIEW (Claude 2026-11-08): this \section starts a new chapter (see the note at the top of this file). The content (intertemporal operation, water value, terminal value) is the economic view of the plant that ch. 5 and 6 rely on. Placed before the optimisation theory, or in ch. 2, it would motivate why SDDP is needed. A short "key modelling characteristics" bridge into ch. 6 (MASTER_CONTENT_GUIDE §3.3, Norland 2025) would also fit here.
