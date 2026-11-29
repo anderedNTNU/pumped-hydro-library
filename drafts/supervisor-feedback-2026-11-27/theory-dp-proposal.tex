@@ -1,0 +1,136 @@
+% DRAFT (Claude, 2026-11-29, Anders): proposal for the section "Dynamic Programming" after the supervisor's feedback of 27 November.
+% The group's three paragraphs are unchanged. Lines marked NEW are added. The texts inside Figure 2 are made general.
+
+\subsection{Dynamic Programming}
+\label{subsec:dynamic_programming}
+
+Dynamic programming (DP) is an optimisation method used to solve sequential decision problems by decomposing them into smaller, interconnected subproblems. The method is based on Bellman's principle of optimality, which states that the remaining decisions of an optimal policy must also be optimal for the state resulting from previous decisions. This allows the overall optimisation problem to be solved recursively rather than evaluating all possible decision sequences simultaneously \parencite{bellman1957}.
+
+A dynamic programming problem is typically divided into stages, where each stage is characterised by a system state and a set of feasible decisions. Decisions influence both the immediate objective value and the state of the system in subsequent stages. The relationship between current decisions and future consequences is represented through a value function, which describes the optimal objective value obtainable from a given state onwards. By using these functions, the optimisation problem can be solved recursively, starting from the final stage and proceeding backwards towards the initial stage \parencite[pp.~360--361, 370]{pereira1991}.
+
+% NEW (Claude, 2026-11-29, Anders): the recursion written out, with the discount factor and the terminal value. Draft.
+Let $z_t$ denote the state at the start of stage $t$ and $x_t$ the decision in that stage. The decision gives an immediate return $f_t(z_t,x_t)$ and leads to the state $z_{t+1}=g_t(z_t,x_t)$ at the start of the next stage. The value function $F_t(z_t)$ is the highest total return that can be obtained from stage $t$ to the last stage $N$ when stage $t$ starts in state $z_t$. For a maximisation problem it satisfies the recursion
+\begin{equation}
+F_t(z_t)=\max_{x_t}\Bigl\{f_t(z_t,x_t)+\beta\,F_{t+1}(z_{t+1})\Bigr\},\qquad t=N,\ldots,1,
+\label{eq:bellman}
+\end{equation}
+where $\beta$ is a discount factor that weights the value of later stages against the return of the current stage. The recursion starts from a given terminal value function $F_{N+1}(z_{N+1})=\Phi(z_{N+1})$, which represents the value of the state after the last stage \parencite[pp.~95, 99]{labadie2004}. % src: labadie2004 eq. (1) p. 95 (discount factors, final term beyond the horizon), eqs. (11)-(12) p. 99 (recursion and its start). Labadie places the discount factor on the immediate return; here it is on the future value, as in chapter 6.
+
+% NEW (Claude, 2026-11-29, Anders): what a stage is here and in stochastic programming (supervisor). Draft.
+A stage in dynamic programming is a step in the sequence of decisions and normally corresponds to a time period \parencite[p.~99]{labadie2004}. In stochastic programming a stage is instead defined by the arrival of new information and can contain several time periods. The multistage recursion in \eqref{eq:multistage_recursion} is a dynamic programming recursion in which the previous decision $x_{t-1}$ is the state and the expected value of later stages takes the place of $F_{t+1}$ \parencite[pp.~150--151]{birgeLouveaux2011}.
+
+% NEW (Claude, 2026-11-29, Anders): the figure explained in the text (supervisor). Draft.
+Figure~\ref{fig:dp_basic} presents how the value function is determined when the state is discretised. The state is divided into a finite number of grid points in every stage. The recursion starts in the last stage, where each grid point is evaluated with the given terminal value function. In every earlier stage, each grid point is evaluated by trying the states on the grid that can be reached at the end of the stage and keeping the alternative with the highest sum of immediate return and discounted future value. In the figure the decision is therefore represented by the state it leads to. The value function is known only at the grid points, and values between them are obtained by interpolation \parencite[pp.~360--361]{pereira1991}. % src: pereira1991 pp. 360-361 (state discretised into trial values, interpolation between them); labadie2004 p. 100 (storage levels divided into a finite number of levels)
+
+A major limitation of traditional discretisation-based
+dynamic programming is the computational effort required
+to evaluate and store value functions. As the number of
+state variables increases, the number of possible state
+combinations can grow exponentially. This phenomenon,
+known as the \textit{curse of dimensionality}, can make
+large-scale problems computationally impractical
+\parencite[p.~100]{labadie2004}.
+
+% Deterministic dynamic programming illustration. Requires in the preamble
+%   \usepackage{amsmath,amssymb}
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta,calc,backgrounds}
+\begin{figure}[H]
+\centering
+\definecolor{fwc}{RGB}{24,95,165}
+\definecolor{bwc}{RGB}{216,90,48}
+\definecolor{ubc}{RGB}{15,110,86}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  ftitle/.style={font=\fontsize{10}{12}\selectfont\bfseries},
+  fs/.style={font=\fontsize{9}{11}\selectfont},
+  ffs/.style={font=\fontsize{8}{9.6}\selectfont},
+  head/.style={font=\fontsize{9}{11}\selectfont\bfseries},
+  gp/.style={circle,inner sep=0pt,minimum size=2.6mm,draw=gray!55,fill=white,thick},
+  known/.style={gp,draw=gray!70,fill=gray!35},
+  done/.style={gp,draw=bwc,fill=bwc!55},
+  todo/.style={gp,draw=bwc,fill=bwc!10},
+  focus/.style={gp,minimum size=3.6mm,draw=bwc,fill=bwc,very thick},
+  stepc/.style={circle,draw,thick,inner sep=0pt,minimum size=4.2mm,font=\fontsize{7}{8.4}\selectfont\bfseries},
+  leg/.style={anchor=west,font=\fontsize{8}{9.6}\selectfont},
+]
+
+%================ (a) Backward recursion ================
+\node[ftitle] at (4.5,2.3) {(a) Backward recursion on a discretised state grid};
+\draw[-{Stealth[length=2mm]},bwc,thick] (8.2,1.85) -- (0.8,1.85);
+
+\node[head] at (1.2,0.85) {Stage 1};
+\node[head] at (3.4,0.85) {Stage 2};
+\node[head] at (5.6,0.85) {Stage 3};
+\node[head] at (7.8,0.85) {End};
+\node[stepc,draw=bwc,text=bwc] at (1.2,1.4) {3};
+\node[stepc,draw=bwc,text=bwc] at (3.4,1.4) {2};
+\node[stepc,draw=bwc,text=bwc] at (5.6,1.4) {1};
+
+\node[fs,anchor=east] at (0.75,0)    {$z^{\max}$};
+\node[fs,anchor=east] at (0.75,-3.2) {$z^{\min}$};
+\node[fs,rotate=90] at (-0.25,-1.6) {System state};
+
+\foreach \l/\y in {5/0,4/-0.8,3/-1.6,2/-2.4,1/-3.2}{
+  \node[gp]    (w1\l) at (1.2,\y) {};
+  \node[done]  (w2\l) at (3.4,\y) {};
+  \node[done]  (w3\l) at (5.6,\y) {};
+  \node[known] (we\l) at (7.8,\y) {};
+}
+
+\begin{pgfonlayer}{background}
+  \foreach \l in {1,2,3,4,5}{ \foreach \m in {1,2,3,4,5}{
+    \draw[gray!18] (w3\l) -- (we\m);
+    \draw[gray!45] (w2\l) -- (w3\m);
+  } }
+\end{pgfonlayer}
+\foreach \a/\b in {5/4,4/4,3/4,2/3,1/3}{
+  \draw[-{Stealth[length=2.2mm]},bwc,very thick] (w2\a) -- (w3\b);
+}
+
+\node[ffs,gray!70!black] at (7.8,-3.75) {Terminal value $F_{4}$};
+
+%================ (b) Value function on the grid ================
+\node[ftitle] at (12.6,2.3) {(b) Value function on the grid};
+\begin{scope}[shift={(10.0,-3.4)},yscale=1.35]
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (5.6,0);
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (0,3.4);
+  \node[fs,rotate=90] at (-0.4,1.7) {$F_{t}(z)$};
+  \draw[gray!70,densely dashed,thick,domain=0.2:5.2,samples=60] plot (\x,{3.0-2.8*exp(-0.8*\x)});
+  \draw[bwc,thick] (0.5,1.123) -- (1.5,2.157) -- (2.5,2.621) -- (3.5,2.830) -- (4.5,2.924);
+  \foreach \x/\y in {0.5/1.123,1.5/2.157,2.5/2.621,3.5/2.830,4.5/2.924}{
+    \draw[thick] (\x,0) -- (\x,0.08);
+    \node[done] at (\x,\y) {};
+  }
+  \node[ffs,below] at (0.5,-0.02) {$z^{\min}$};
+  \node[ffs,below] at (4.5,-0.02) {$z^{\max}$};
+
+  \node[done] at (2.75,1.0) {};
+  \node[leg] at (2.95,1.0) {Value at a grid point};
+  \draw[bwc,thick] (2.5,0.7) -- (3.0,0.7);
+  \node[leg] at (3.05,0.7) {Interpolation};
+  \draw[gray!70,densely dashed,thick] (2.5,0.4) -- (3.0,0.4);
+  \node[leg] at (3.05,0.4) {True value, unknown};
+\end{scope}
+\node[fs] at (12.8,-4.1) {System state $z$};
+
+%================ Bellman equation and steps ================
+\node[fs] at (7.6,-5.2) {$\displaystyle
+F_{t}(z) \;=\; \max_{z'} \Big\{ \underbrace{\text{return of stage } t \text{ from } z \text{ to } z'}_{\makebox[0pt]{\fontsize{7}{8.4}\selectfont immediate return}}
+\;+\; \beta \underbrace{F_{t+1}(z')}_{\makebox[0pt]{\fontsize{7}{8.4}\selectfont value of the following stages}} \Big\}$};
+
+\node[stepc,draw=bwc,text=bwc] at (0.3,-6.55) {1};
+\node[leg] at (0.6,-6.55) {Compute $F_{3}$ at every grid point, using the given terminal value $F_{4}$};
+\node[stepc,draw=bwc,text=bwc] at (0.3,-7.15) {2};
+\node[leg] at (0.6,-7.15) {In stage 2, try every state $z'$ at the end of the stage from each grid point and keep the best (thick arrows)};
+\node[stepc,draw=bwc,text=bwc] at (0.3,-7.75) {3};
+\node[leg] at (0.6,-7.75) {Repeat for stage 1. The optimal value from the initial state $z^{\mathrm{init}}$ is $F_{1}(z^{\mathrm{init}})$};
+
+\end{tikzpicture}%
+}
+\caption{Illustration of dynamic programming. (a) The system state is discretised into grid points, and the value function is computed backwards in time, starting from a given terminal value. For each grid point, every state at the end of the stage on the grid is tried, and the best combination of immediate return and value of the following stages is kept. (b) The value function is only known at the grid points and is interpolated between them.}
+\label{fig:dp_basic}
+\end{figure}
+
+
+
