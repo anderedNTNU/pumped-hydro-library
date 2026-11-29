@@ -87,7 +87,7 @@ The overall structure of the SDDP algorithm is illustrated
 in Figure~\ref{fig:sddp_original}, showing the iterative
 interaction between the forward and backward passes.
 
-% REVIEW (Claude 2026-11-08): this figure shows standard SDDP with stagewise-independent uncertainty: xi is sampled "independent of week 1", and one averaged cut is added per week. Its caption, however, says "simplified Markov-chain SDDP ... state-dependent cuts ... transition probabilities". Change the caption to standard SDDP. Forward-pass step 4 says "Sample omega_4", while the other steps use xi.
+% NOTE (Claude, 2026-11-29, Anders): caption corrected to SDDP with stagewise-independent uncertainty; cut sets indexed as in chapter 6 (the cut set of week t is used when week t is solved).
 % Original SDDP illustration (stagewise independent uncertainty). Requires in the preamble
 %   \usepackage{amsmath,amssymb}
 %   \usepackage{tikz}
@@ -157,13 +157,13 @@ interaction between the forward and backward passes.
 \node[fs,text=fwc] at (6.6,-3.2) {$\widehat{v}_4$};
 
 \node[stepc,draw=fwc,text=fwc] at (-1.3,-4.0) {1};
-\node[leg] at (-1.0,-4.0) {Solve week 1 with the known realization and incoming volume $V^{\mathrm{init}}$};
+\node[leg] at (-1.0,-4.0) {Solve week 1 with the known realisation and incoming volume $V^{\mathrm{init}}$};
 \node[stepc,draw=fwc,text=fwc] at (-1.3,-4.8) {2};
 \node[leg] at (-1.0,-4.8) {Sample $\xi_2$ with probabilities $p_\xi$, independent of week 1, and solve week 2 with the trial volume $\widehat{v}_2$};
 \node[stepc,draw=fwc,text=fwc] at (-1.3,-5.6) {3};
 \node[leg] at (-1.0,-5.6) {Sample $\xi_3$ and solve week 3 with the trial volume $\widehat{v}_3$};
 \node[stepc,draw=fwc,text=fwc] at (-1.3,-6.4) {4};
-\node[leg] at (-1.0,-6.4) {Sample $\omega_4$ and solve week 4 with $\widehat{v}_4$. The discounted path profit contributes to a Monte Carlo estimate of the policy's expected profit};
+\node[leg] at (-1.0,-6.4) {Sample $\xi_4$ and solve week 4 with $\widehat{v}_4$. The discounted path profit contributes to a Monte Carlo estimate of the policy's expected profit};
 
 %================ (b) Backward pass ================
 \begin{scope}[xshift=9.0cm]
@@ -209,22 +209,22 @@ interaction between the forward and backward passes.
 \node[fs,text=bwc] at (6.6,-3.2) {$\widehat{v}_4$};
 
 \node[stepc,draw=bwc,text=bwc] at (-1.3,-4.0) {1};
-\node[leg] at (-1.0,-4.0) {Solve week 4 for every realization at $\widehat{v}_4$, average the cuts with $p_\xi$ ($\Sigma$) and add one cut to $\mathcal{L}_4$};
+\node[leg] at (-1.0,-4.0) {Solve week 4 for every realisation at $\widehat{v}_4$, average the cuts with $p_\xi$ ($\Sigma$) and add one cut to $\mathcal{L}_3$};
 \node[stepc,draw=bwc,text=bwc] at (-1.3,-4.8) {2};
-\node[leg] at (-1.0,-4.8) {Solve week 3 for every realization at $\widehat{v}_3$ using $\mathcal{L}_4$, and add one averaged cut to $\mathcal{L}_3$};
+\node[leg] at (-1.0,-4.8) {Solve week 3 for every realisation at $\widehat{v}_3$ using $\mathcal{L}_3$, and add one averaged cut to $\mathcal{L}_2$};
 \node[stepc,draw=bwc,text=bwc] at (-1.3,-5.6) {3};
-\node[leg] at (-1.0,-5.6) {Solve week 2 for every realization at $\widehat{v}_2$ using $\mathcal{L}_3$, and add one averaged cut to $\mathcal{L}_2$};
+\node[leg] at (-1.0,-5.6) {Solve week 2 for every realisation at $\widehat{v}_2$ using $\mathcal{L}_2$, and add one averaged cut to $\mathcal{L}_1$};
 \node[stepc,draw=ubc,text=ubc] at (-1.3,-6.4) {4};
-\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_2$ to obtain the upper bound $\overline{z}$};
+\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_1$ to obtain the upper bound $\overline{z}$};
 \end{scope}
 
 %================ (c) Cut approximation ================
-\node[ftitle] at (7.2,-7.3) {(c) Cut approximation of the expected future value $\alpha_{t+1}$};
+\node[ftitle] at (7.2,-7.3) {(c) Cut approximation of the expected future value $\alpha_{t}$};
 \begin{scope}[shift={(3.7,-12.25)}]
   \draw[-{Stealth[length=2mm]}] (0,0) -- (7.4,0);
   \draw[-{Stealth[length=2mm]}] (0,0) -- (0,4.5);
   \node[fs] at (3.6,-0.75) {End-of-week volume $v_t$};
-  \node[fs,rotate=90] at (-0.45,2.2) {$\alpha_{t+1}$};
+  \node[fs,rotate=90] at (-0.45,2.2) {$\alpha_{t}$};
 
   \begin{scope}
     \clip (0,0) rectangle (7,4.3);
@@ -253,14 +253,7 @@ interaction between the forward and backward passes.
 
 \end{tikzpicture}%
 }
-\caption{Illustration of a simplified Markov-chain SDDP
-algorithm for four weeks and three Markov states.
-(a) The forward pass follows one sampled Markov-state path
-and stores trial volumes.
-(b) The backward pass constructs state-dependent cuts
-using the trial volumes and transition probabilities.
-(c) The cuts form a piecewise-linear upper approximation
-of the expected profit-to-go function for one Markov state.}
+\caption{Illustration of the SDDP algorithm with stagewise-independent uncertainty for four weeks and three possible realisations in each week. (a) The forward pass follows one sampled path and stores the trial volumes. (b) The backward pass solves every realisation at the trial volumes, starting in the last week, and adds one averaged cut to the cut set of the week before. (c) The cuts form a piecewise linear upper approximation of the expected profit-to-go.}
 \label{fig:sddp_original}
 \end{figure}
 
@@ -299,7 +292,7 @@ the expected future value functions
 With the single-cut approach, the cut added for state $m$ in stage $t$ has the value $\hat{Q}_{\ell}=\sum_{m'}\pi_{mm'}\hat{F}_{m'}$ and the slope $\lambda_{\ell}=\sum_{m'}\pi_{mm'}\lambda_{m'}$, where $\hat{F}_{m'}$ and $\lambda_{m'}$ are obtained by solving stage $t+1$ in state $m'$ from the trial state. The computational effort grows linearly with the number of Markov states \parencite[p.~499]{fullnerRebennack2025}. % src: fullnerRebennack2025 p. 499 (cuts are derived for each state's value function separately; only the transition probabilities enter the intercept and gradient formulas; effort grows linearly with the number of Markov states)
 
 
-% REVIEW (Claude 2026-11-08): (a) This figure still shows the multi-cut variant: week 3 is solved "using L_{4,omega'} weighted by pi", and panel (c) shows alpha_{t+1,omega'} per successor state. Since D-012, ch. 6 uses one cut per (week, Markov state): solve week s+1 in every state at the trial volume, then for each state m of week s add ONE cut, the pi-weighted average of the successor cuts, to L_{s,m}. Panel (c) then shows alpha_{s,m}. (b) Notation differs from ch. 6 and the glossary. The figure uses t, omega, xi, pi^1_{omega_1 omega'}, v_{1,K,omega_1} and M-bar; ch. 6 uses s (week), m/m' (Markov state), F_{s,m}, alpha_{s,m} and L_{s,m}. Align them so the reader sees the same symbols in both chapters. Claude can redraw this if you want.
+% NOTE (Claude, 2026-11-29, Anders): figure texts changed to one cut per week and current Markov state and to m for the state, as in chapter 6. Still different from chapter 6: the stage index is t here and s there, and the last period of the week is K here and T there.
 % SDDP illustration. Requires in the preamble
 %   \usepackage{amsmath,amssymb}
 %   \usepackage{tikz}
@@ -333,7 +326,7 @@ With the single-cut approach, the cut added for state $m$ in stage $t$ has the v
   \node[stepc,draw=fwc,text=fwc] at (\x,1.4) {\w};
 }
 \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
-  \node[font=\fontsize{9}{11}\selectfont,anchor=east] at (-0.55,\y) {$\omega=\s$};
+  \node[font=\fontsize{9}{11}\selectfont,anchor=east] at (-0.55,\y) {$m=\s$};
 }
 
 \node[dimst] (a11) at (0,0)    {1};
@@ -366,13 +359,13 @@ With the single-cut approach, the cut added for state $m$ in stage $t$ has the v
 \node[fwc,font=\fontsize{9}{11}\selectfont] at (5.4,-3.2) {$\widehat{v}_4$};
 
 \node[stepc,draw=fwc,text=fwc] at (-1.3,-4.0) {1};
-\node[leg] at (-1.0,-4.0) {Solve week 1 in the given state $\omega_1$ with incoming volume $V^{\mathrm{init}}$};
+\node[leg] at (-1.0,-4.0) {Solve week 1 in the given state $m_1$ with incoming volume $V^{\mathrm{init}}$};
 \node[stepc,draw=fwc,text=fwc] at (-1.3,-4.8) {2};
-\node[leg] at (-1.0,-4.8) {Sample $\omega_2$ with $\pi^1_{\omega_1\omega'}$ and solve week 2 with the trial volume $\widehat{v}_2 = v_{1,K,\omega_1}$};
+\node[leg] at (-1.0,-4.8) {Sample $m_2$ with $\pi^1_{m_1m'}$ and solve week 2 with the trial volume $\widehat{v}_2 = v_{1,K,m_1}$};
 \node[stepc,draw=fwc,text=fwc] at (-1.3,-5.6) {3};
-\node[leg] at (-1.0,-5.6) {Sample $\omega_3$ and solve week 3 with the trial volume $\widehat{v}_3$};
+\node[leg] at (-1.0,-5.6) {Sample $m_3$ and solve week 3 with the trial volume $\widehat{v}_3$};
 \node[stepc,draw=fwc,text=fwc] at (-1.3,-6.4) {4};
-\node[leg] at (-1.0,-6.4) {Sample $\omega_4$ and solve week 4 with $\widehat{v}_4$. The discounted path profit gives the lower bound $\underline{z}$};
+\node[leg] at (-1.0,-6.4) {Sample $m_4$ and solve week 4 with $\widehat{v}_4$. The discounted path profit gives the lower bound $\underline{z}$};
 
 %================ (b) Backward pass ================
 \begin{scope}[xshift=8.0cm]
@@ -387,7 +380,7 @@ With the single-cut approach, the cut added for state $m$ in stage $t$ has the v
 \node[stepc,draw=bwc,text=bwc] at (3.6,1.4) {2};
 \node[stepc,draw=bwc,text=bwc] at (5.4,1.4) {1};
 \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
-  \node[font=\fontsize{9}{11}\selectfont,anchor=east] at (-0.55,\y) {$\omega=\s$};
+  \node[font=\fontsize{9}{11}\selectfont,anchor=east] at (-0.55,\y) {$m=\s$};
 }
 
 \node[dimst] (b11) at (0,0)    {1};
@@ -411,22 +404,22 @@ With the single-cut approach, the cut added for state $m$ in stage $t$ has the v
 \node[bwc,font=\fontsize{9}{11}\selectfont] at (5.4,-3.2) {$\widehat{v}_4$};
 
 \node[stepc,draw=bwc,text=bwc] at (-1.3,-4.0) {1};
-\node[leg] at (-1.0,-4.0) {Solve week 4 in every state at $\widehat{v}_4$ and add one cut to each $\mathcal{L}_{4,\omega}$};
+\node[leg] at (-1.0,-4.0) {Solve week 4 in every state $m'$ at $\widehat{v}_4$ and add one cut, weighted by $\pi^3_{mm'}$, to each $\mathcal{L}_{3,m}$};
 \node[stepc,draw=bwc,text=bwc] at (-1.3,-4.8) {2};
-\node[leg] at (-1.0,-4.8) {Solve week 3 in every state at $\widehat{v}_3$ using $\mathcal{L}_{4,\omega'}$ weighted by $\pi$, and add one cut to each $\mathcal{L}_{3,\omega}$};
+\node[leg] at (-1.0,-4.8) {Solve week 3 in every state $m'$ at $\widehat{v}_3$ using $\mathcal{L}_{3,m'}$, and add one cut, weighted by $\pi^2_{mm'}$, to each $\mathcal{L}_{2,m}$};
 \node[stepc,draw=bwc,text=bwc] at (-1.3,-5.6) {3};
-\node[leg] at (-1.0,-5.6) {Solve week 2 in every state at $\widehat{v}_2$ using $\mathcal{L}_{3,\omega'}$ weighted by $\pi$, and add one cut to each $\mathcal{L}_{2,\omega}$};
+\node[leg] at (-1.0,-5.6) {Solve week 2 in every state $m'$ at $\widehat{v}_2$ using $\mathcal{L}_{2,m'}$, and add one cut, weighted by $\pi^1_{m_1m'}$, to $\mathcal{L}_{1,m_1}$};
 \node[stepc,draw=ubc,text=ubc] at (-1.3,-6.4) {4};
-\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_{2,\omega'}$ to obtain the upper bound $\overline{z}$};
+\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_{1,m_1}$ to obtain the upper bound $\overline{z}$};
 \end{scope}
 
 %================ (c) Cut approximation ================
-\node[font=\fontsize{10}{12}\selectfont\bfseries] at (6.1,-7.3) {(c) Cut approximation of $\alpha_{t+1,\omega'}$ for one Markov state $\omega'$};
+\node[font=\fontsize{10}{12}\selectfont\bfseries] at (6.1,-7.3) {(c) Cut approximation of $\alpha_{t,m}$ for one Markov state $m$};
 \begin{scope}[shift={(2.6,-12.25)}]
   \draw[-{Stealth[length=2mm]}] (0,0) -- (7.4,0);
   \draw[-{Stealth[length=2mm]}] (0,0) -- (0,4.5);
-  \node[font=\fontsize{9}{11}\selectfont] at (3.6,-0.75) {End-of-week volume $v_{t,K,\omega}$};
-  \node[font=\fontsize{9}{11}\selectfont,rotate=90] at (-0.45,2.2) {$\alpha_{t+1,\omega'}$};
+  \node[font=\fontsize{9}{11}\selectfont] at (3.6,-0.75) {End-of-week volume $v_{t,K,m}$};
+  \node[font=\fontsize{9}{11}\selectfont,rotate=90] at (-0.45,2.2) {$\alpha_{t,m}$};
 
   \begin{scope}
     \clip (0,0) rectangle (7,4.3);
@@ -455,7 +448,7 @@ With the single-cut approach, the cut added for state $m$ in stage $t$ has the v
 
 \end{tikzpicture}%
 }
-\caption{Illustration of the Markov-chain SDDP algorithm for four weeks and three Markov states. (a) The forward pass follows one sampled path and stores the trial volumes. (b) The backward pass solves every Markov state at the trial volumes, starting in the last week, and adds one cut to each cut set. (c) The cuts form a piecewise linear upper approximation of the expected profit-to-go for one Markov state.}
+\caption{Illustration of the Markov-chain SDDP algorithm for four weeks and three Markov states. (a) The forward pass follows one sampled path and stores the trial volumes. (b) The backward pass solves every Markov state at the trial volumes, starting in the last week, and adds one cut, weighted by the transition probabilities, to the cut set of each state in the week before. (c) The cuts form a piecewise linear upper approximation of the expected profit-to-go for one Markov state.}
 \label{fig:sddp}
 \end{figure}
 
@@ -497,3 +490,4 @@ computational requirements of the optimisation problem
 
 
 % REVIEW (Claude 2026-11-08): this \section starts a new chapter (see the note at the top of this file). The content (intertemporal operation, water value, terminal value) is the economic view of the plant that ch. 5 and 6 rely on. Placed before the optimisation theory, or in ch. 2, it would motivate why SDDP is needed. A short "key modelling characteristics" bridge into ch. 6 (MASTER_CONTENT_GUIDE §3.3, Norland 2025) would also fit here.
+\section{Pumped-Storage Operation and Valuation}
