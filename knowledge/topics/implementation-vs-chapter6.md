@@ -42,3 +42,30 @@ The implementation reads an hourly inflow from the scenario file instead of spre
 
 ## 5. What follows
 Before results are reported, the text and the code must say the same on the five points of Section 3. The earlier recommendations stand (`implementation-parameters.md` Sections 3 and 5): keep an end target and describe it in chapter 6; choose one stopping rule and add a final simulation on many paths whichever is chosen. Points 3 and 5 depend on Q-006 and on what the other notebooks do. Chapter 6 is not changed until the group decides (Q-010).
+
+## 6. Check of the new chapter 6 against the final repository (2026-11-30, Claude with Anders)
+Sources: the chapter text Anders pasted (same headings as `Sections/06_mathematical_model.tex` in Overleaf) and `ProsjektoppgaveRepositoryFinal-main.zip`, folder `PreKMeansModelAndResults5Years`. The notebooks were read as text; nothing was run.
+
+**Which model the cases use**
+- `build_week_model`, `backward_pass`, `future_profit_bounds` and `prepare_model_config` are character for character the same in `Models/MarkovSDDP_with_AW` and in all ten case trainers (Case A two, Case A2 two, Case B six). `Case_A/analysis_common.py` and `Case_B/analysis_common.py` carry the same weekly model.
+- Case A and Case B are trained with the soft end target on (`artificial_water_enabled: true`, target 991.182 Mm3, penalty 1e6 EUR/Mm3), confirmed in every saved `run.json`.
+- Case A2 uses the same code with the target switched off. This is by design (it isolates the effect of the target), so "all cases use the AW logic" holds for A and B, not for A2.
+- The case trainers differ from the reference trainer in one thing: they take the forward paths from a shared bank (seed 42, path 0 for the first pass, path n in iteration n) instead of drawing them during training.
+- The evaluation notebooks under `Models/MarkovSDDP_with_AW/Evaluation` hold their own copy of the weekly model. The end-of-horizon part is written differently but is the same model.
+
+**Chapter against code: the same**
+Weekly objective; running factor and the three unit inequalities; unit reserve limits; volume limits and water margin; initial volume; water balance with uniform inflow; allocation, product limits and symmetry; the recursion; the final-week problem with shortfall; cut coefficients; starting bounds; the algorithm (777 backward and 260 forward solves per iteration); the stopping rule; all parameter values (205 MW, 163 MW, 80 MW, 20 MW, 220 m, 0.90, 0.96, 1002.366 and 991.182 Mm3, 104 + 156 weeks); state factors and transition matrix; seeds 42 and 1042; 200 training paths; the tolerances in the table; the unseen-data evaluation and the perfect-information benchmark; the dual check (25, 50, 75 %, 1 Mm3, weeks 15, 25, 260).
+
+**Chapter against code: differences**
+1. Case B evaluation paths: the chapter says 1000, the notebook sets 100 and the saved comparison (`comparison_2026-11-30_09-31-37`) has 100.
+2. The storage-duration formulas (D^G, D^P) are not computed anywhere in the repository.
+3. The unit inequalities in the chapter fix f = FCR-N instead of summing over the products, while the unit reserve limits and the water margin do sum. With one product this equals the code.
+4. Stops: the reference run ended on the iteration limit (100 iterations, last changes 2,205 to 3,835 EUR against a tolerance of 2,000). Case B with 100, 150, 200 and 250 MW ended on the limit of 30 iterations (last changes up to 54,711 EUR against 10,000). The chapter describes the limits but not which runs hit them.
+5. `duge.yaml` at the top of the repository is an old file (236.6 m, 200 and 170 MW, 0.85, 0.97). No model in the 5-year folder reads it.
+
+**Chapter against the IØT rules (guidelines/WRITING_RULES.md)**
+- The rules say no data in the model chapter and only 0 and 1 as numbers in the formulation. The chapter holds case data throughout (80 MW, 20 MW, 0.96, 991.182, 104, 156, 260, 1002.366, the state factors, the transition matrix, seeds, path counts, plant data, tolerances, 7.4935, 2.725).
+- The file has seven top-level headings, and the report class makes each a chapter. Solution method, input data, evaluation design and validation are in this file, while `07_method.tex` and `08_case_study.tex` exist for those.
+- Symbols used but not declared: unit index u, lambda with stage and state index, U_n, J_n, D_n, epsilon, N^max, K, theta. Symbols with two meanings: d (shortfall and paired difference), D (penalty and duration), N (weeks and N^max), Delta (period length and gain).
+- The running rule comes from helseth2016 (eqs. 6, 7, 12, 13, p. 938) and is not cited in the chapter.
+- The text refers to notebooks and software ("the current case notebooks request", "the generator specifies", "the trainer checks").
