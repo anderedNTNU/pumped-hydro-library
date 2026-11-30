@@ -100,3 +100,6 @@ _Further key statements are paraphrased with page numbers under Key findings._
 - [37], [38] Chazarra et al. (2016, 2017): weekly scheduling in DA and secondary reserve markets; joint energy and aFRR scheduling of variable-speed PSH — relevant to our reserve modelling.
 - [7] Gimeno-Gutiérrez & Lacal-Arántegui (2013), JRC assessment of European PHS potential using existing reservoirs.
 
+
+## Wording check (2026-11-30)
+The paper never calls its model deterministic. It says that the stochasticity in inflows is "incorporated implicitly" by using all 19 years of historical monthly inflows in the model, and that price stochasticity is handled by a "scenario-based approach" in which the model is run once per historical price year (p. 741). In thesis text, describe the model that way; "deterministic" is our classification in the optimisation sense, not the authors' word.
