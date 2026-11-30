@@ -1,0 +1,188 @@
+--- a/Sections/03_theory.tex
++++ b/Sections/03_theory.tex
+@@ -189,9 +189,9 @@
+ A dynamic programming problem is typically divided into stages, where each stage is characterised by a system state and a set of feasible decisions. Decisions influence both the immediate objective value and the state of the system in subsequent stages. The relationship between current decisions and future consequences is represented through a value function, which describes the optimal objective value obtainable from a given state onwards. By using these functions, the optimisation problem can be solved recursively, starting from the final stage and proceeding backwards towards the initial stage \parencite[pp.~360--361, 370]{pereira1991}.
+ 
+ % NEW (Claude, 2026-11-29, Anders): the recursion written out, with the discount factor and the terminal value. Draft.
+-Let $z_s$ denote the state at the start of stage $s$ and $x_s$ the decision in that stage. The decision gives an immediate return $f_s(z_s,x_s)$ and leads to the state $z_{s+1}=g_s(z_s,x_s)$ at the start of the next stage. The value function $F_s(z_s)$ is the highest total return that can be obtained from stage $s$ to the last stage $N$ when stage $s$ starts in state $z_s$. For a maximisation problem it satisfies the recursion
++Let $z_s$ denote the state at the start of stage $s$ and $x_s$ the decision in that stage. The decision gives an immediate return $\Pi_s(z_s,x_s)$ and leads to the state $z_{s+1}=g_s(z_s,x_s)$ at the start of the next stage. The value function $F_s(z_s)$ is the highest total return that can be obtained from stage $s$ to the last stage $N$ when stage $s$ starts in state $z_s$. For a maximisation problem it satisfies the recursion
+ \begin{equation}
+-F_s(z_s)=\max_{x_s}\Bigl\{f_s(z_s,x_s)+\beta\,F_{s+1}(z_{s+1})\Bigr\},\qquad s=N,\ldots,1,
++F_s(z_s)=\max_{x_s}\Bigl\{\Pi_s(z_s,x_s)+\beta\,F_{s+1}(z_{s+1})\Bigr\},\qquad s=N,\ldots,1,
+ \label{eq:dp_recursion}
+ \end{equation}
+ where $\beta$ is a discount factor that weights the value of later stages against the return of the current stage. The recursion starts from a given terminal value function $F_{N+1}(z_{N+1})=\Phi(z_{N+1})$, which represents the value of the state after the last stage \parencite[pp.~95, 99]{labadie2004}. % src: labadie2004 eq. (1) p. 95 (discount factors, final term beyond the horizon), eqs. (11)-(12) p. 99 (recursion and its start). Labadie places the discount factor on the immediate return; here it is on the future value, as in chapter 6.
+@@ -323,13 +323,13 @@
+ % NEW (Claude, 2026-11-29, Anders): the recursion with uncertainty, in the notation of the dynamic programming section and with the Markov chain used later. Draft.
+ Let $\xi_s$ denote the outcome of the uncertain parameters in stage $s$, observed before the decision $x_s$ is taken. The immediate return and the next state then depend on this outcome, and the recursion in \eqref{eq:dp_recursion} becomes
+ \begin{equation}
+-F_s(z_s,\xi_s)=\max_{x_s}\Bigl\{f_s(z_s,x_s,\xi_s)+\beta\,\mathbb{E}\bigl[F_{s+1}(z_{s+1},\xi_{s+1})\mid\xi_s\bigr]\Bigr\},
++F_s(z_s,\xi_s)=\max_{x_s}\Bigl\{\Pi_s(z_s,x_s,\xi_s)+\beta\,\mathbb{E}\bigl[F_{s+1}(z_{s+1},\xi_{s+1})\mid\xi_s\bigr]\Bigr\},
+ \label{eq:sdp_recursion}
+ \end{equation}
+ where $z_{s+1}=g_s(z_s,x_s,\xi_s)$. The expectation is conditional on $\xi_s$ because the outcome in one stage can carry information about the outcome in the next. The current outcome is then part of the state \parencites[pp.~150--151]{birgeLouveaux2011}[p.~103]{labadie2004}[Sec.~2.3]{castelletti2010}. % src: birgeLouveaux2011 eq. (4.3) and the text after it, pp. 150-151 (decision after the outcome is known; other state information must be included when outcomes depend on the past); labadie2004 eq. (25), p. 103 (the previous outcome as an additional state variable, conditional expectation)
+-When the uncertain parameters follow a Markov chain with a finite number of states $m$ and transition probabilities $\pi_{mm'}$ from state $m$ to state $m'$, the recursion can be written as
++When the uncertain parameters follow a Markov chain with a finite number of states $m$ and transition probabilities $\pi^s_{mm'}$ from state $m$ in stage $s$ to state $m'$ in stage $s+1$, the recursion can be written as
+ \begin{equation}
+-F_s(z_s,m)=\max_{x_s}\Bigl\{f_s(z_s,x_s,m)+\beta\sum_{m'}\pi_{mm'}\,F_{s+1}(z_{s+1},m')\Bigr\}.
++F_{s,m}(z_s)=\max_{x_s}\Bigl\{\Pi_{s,m}(z_s,x_s)+\beta\sum_{m'}\pi^s_{mm'}\,F_{s+1,m'}(z_{s+1})\Bigr\}.
+ \label{eq:sdp_markov}
+ \end{equation}
+ The transition probabilities can differ between stages \parencite[p.~937]{helseth2016}. % src: helseth2016 p. 937 (prices as a discrete Markov chain with price nodes and transition probabilities per week, embedded as in ordinary dynamic programming)
+@@ -367,21 +367,21 @@
+ % CHANGED (2026-11-29, Anders): "Under the relevant LP assumptions," removed; the assumption used is named in the next sentence.
+ 
+ % NEW (Claude, 2026-11-29, Anders): the optimality cut and the master problem written out in the notation of the two-stage problem. Draft.
+-Let $\hat{x}$ be a trial first-stage decision, and let scenario $k=1,\ldots,K$ have probability $p_k$ and second-stage data $q_k$, $h_k$ and $T_k$. Solving the second-stage problem in \eqref{eq:second_stage} for $\hat{x}$ in each scenario gives the dual variables $\mu_k$ of the constraints $Wy=h_k-T_k\hat{x}$. These define the optimality cut
++Let $\widehat{x}$ be a trial first-stage decision, and let scenario $k=1,\ldots,K$ have probability $p_k$ and second-stage data $q_k$, $h_k$ and $T_k$. Solving the second-stage problem in \eqref{eq:second_stage} for $\widehat{x}$ in each scenario gives the dual variables $\mu_k$ of the constraints $Wy=h_k-T_k\widehat{x}$. These define the optimality cut
+ \begin{equation}
+-\mathcal{Q}(x)\;\ge\;\sum_{k=1}^{K}p_k\,\mu_k^{\top}(h_k-T_kx)\;=\;\mathcal{Q}(\hat{x})+\lambda^{\top}(x-\hat{x}),\qquad \lambda=-\sum_{k=1}^{K}p_k\,T_k^{\top}\mu_k,
++\mathcal{Q}(x)\;\ge\;\sum_{k=1}^{K}p_k\,\mu_k^{\top}(h_k-T_kx)\;=\;\mathcal{Q}(\widehat{x})+\lambda^{\top}(x-\widehat{x}),\qquad \lambda=-\sum_{k=1}^{K}p_k\,T_k^{\top}\mu_k,
+ \label{eq:benders_cut}
+ \end{equation}
+-which holds for all $x$ and is tight at $\hat{x}$. The cut is thus given by the value of the recourse function at the trial decision and a slope $\lambda$ computed from the dual variables. The master problem replaces the recourse function by a variable $\alpha$ that is bounded by the cuts found so far,
++which holds for all $x$ and is tight at $\widehat{x}$. The cut is thus given by the value of the recourse function at the trial decision and a slope $\lambda$ computed from the dual variables. The master problem replaces the recourse function by a variable $\alpha$ that is bounded by the cuts found so far,
+ \begin{equation}
+ \begin{array}{@{}l@{\quad}l@{}}
+ \min & c^{\top}x+\alpha\\[1ex]
+ \text{s.t.} & Ax=b,\quad x\ge 0,\\[1ex]
+- & \alpha\ge\mathcal{Q}(\hat{x}_{\ell})+\lambda_{\ell}^{\top}(x-\hat{x}_{\ell}),\quad \ell=1,\ldots,L,
++ & \alpha\ge\mathcal{Q}(\widehat{x}_{\ell})+\lambda_{\ell}^{\top}(x-\widehat{x}_{\ell}),\quad \ell=1,\ldots,L,
+ \end{array}
+ \label{eq:benders_master}
+ \end{equation}
+-where $\hat{x}_{\ell}$ and $\lambda_{\ell}$ are the trial decision and the slope of cut $\ell$ \parencites[pp.~183--184]{birgeLouveaux2011}[pp.~362--363]{pereira1991}. % src: birgeLouveaux2011 eqs. (1.2)-(1.7), pp. 183-184 (master program with optimality cuts built from the simplex multipliers of the second-stage problems, weighted by the scenario probabilities); pereira1991 eqs. (7)-(11), pp. 362-363 (the scalar variable alpha bounded by hyperplanes from the dual variables). The form with value and slope is the same cut rewritten around the trial decision; the rewriting is ours. The dual variables are called mu and the slope lambda (as in chapter 6), to avoid clashes with the transition probabilities pi and the transition function g_t.
++where $\widehat{x}_{\ell}$ and $\lambda_{\ell}$ are the trial decision and the slope of cut $\ell$ \parencites[pp.~183--184]{birgeLouveaux2011}[pp.~362--363]{pereira1991}. % src: birgeLouveaux2011 eqs. (1.2)-(1.7), pp. 183-184 (master program with optimality cuts built from the simplex multipliers of the second-stage problems, weighted by the scenario probabilities); pereira1991 eqs. (7)-(11), pp. 362-363 (the scalar variable alpha bounded by hyperplanes from the dual variables). The form with value and slope is the same cut rewritten around the trial decision; the rewriting is ours. The dual variables are called mu and the slope lambda (as in chapter 6), to avoid clashes with the transition probabilities pi and the transition function g_t.
+ 
+ These cuts form supporting hyperplanes that provide
+ lower approximations of convex future cost functions.
+@@ -431,13 +431,16 @@
+ Written as a maximisation problem, in line with the recursion in \eqref{eq:sdp_recursion}, the stage problem of SDDP in stage $s$ with incoming state $z_s$ and outcome $\xi_s$ is
+ \begin{equation}
+ \begin{array}{@{}l@{\quad}l@{}}
+-\max & f_s(z_s,x_s,\xi_s)+\beta\,\alpha\\[1ex]
++\max & \Pi_s(z_s,x_s,\xi_s)+\alpha\\[1ex]
+ \text{s.t.} & z_{s+1}=g_s(z_s,x_s,\xi_s),\\[1ex]
+- & \alpha\le\hat{Q}_{\ell}+\lambda_{\ell}^{\top}(z_{s+1}-\hat{z}_{\ell}),\quad \ell=1,\ldots,L.
++ & \alpha\le\widehat{Q}_{\ell}+\lambda_{\ell}^{\top}(z_{s+1}-\widehat{z}_{\ell}),\quad \ell=1,\ldots,L.
+ \end{array}
+ \label{eq:sddp_stage}
+ \end{equation}
+-The variable $\alpha$ represents the expected value of the later stages and is bounded from above by the cuts. Cut $\ell$ is built in the backward pass from a trial state $\hat{z}_{\ell}$ reached in the forward pass. Stage $s+1$ is solved from this state for every outcome $j=1,\ldots,J$ with probability $p_j$. This gives the optimal values $\hat{F}_j$ and the slopes $\lambda_j$, which are the dual variables of the constraints that fix the incoming state. The cut has the value $\hat{Q}_{\ell}=\sum_{j}p_j\hat{F}_j$ and the slope $\lambda_{\ell}=\sum_{j}p_j\lambda_j$ \parencite[pp.~365--367]{pereira1991}. % src: pereira1991 pp. 365-367 (for each trial state the next stage is solved for every scenario, and the expected multiplier gives one supporting hyperplane of the expected future cost function); helseth2016 eqs. (2), (9), (14)-(16), pp. 938-939 (the same in maximisation form, with the future profit variable alpha bounded by cuts built from dual values)
++The variable $\alpha$ represents the discounted expected value of the later stages and is bounded from above by the cuts. Cut $\ell$ is built in the backward pass from a trial state $\widehat{z}_{\ell}$ reached in the forward pass. Stage $s+1$ is solved from this state for every outcome $j=1,\ldots,J$ with probability $p_j$. This gives the optimal values $\widehat{F}_j$ and the slopes $\lambda_j$, which are the dual variables of the constraints that fix the incoming state. The cut has the value $\widehat{Q}_{\ell}=\beta\sum_{j}p_j\widehat{F}_j$ and the slope $\lambda_{\ell}=\beta\sum_{j}p_j\lambda_j$ \parencite[pp.~365--367]{pereira1991}. % src: pereira1991 pp. 365-367 (for each trial state the next stage is solved for every scenario, and the expected multiplier gives one supporting hyperplane of the expected future cost function); helseth2016 eqs. (2), (9), (14)-(16), pp. 938-939 (the same in maximisation form, with the future profit variable alpha bounded by cuts built from dual values)
++% CHANGED (Claude, 2026-11-30, Anders): the discount factor is placed in the cut value and slope, as in chapter 7 and the code.
++% This placement is ours. pereira1991 give the construction on pp. 365-367 and have the discount factor in the recursion (28a), p. 370.
++The discount factor is included in the cut, so that $\alpha$ enters the objective function directly.
+ 
+ % NEW (Claude, 2026-11-29, Anders): single-cut against multicut, which chapter 6 relies on. Draft.
+ This is the single-cut approach. The expectation is taken when the cut is built, and one variable $\alpha$ represents the expected future value. In the multicut approach a separate cut and a separate variable are kept for each outcome, and the expectation is taken in the objective function. Multicut gives the stage problem more information about the value functions but increases the number of variables and cuts \parencite[p.~520]{fullnerRebennack2025}. % src: fullnerRebennack2025 Sec. 21.2.1, p. 520
+@@ -610,7 +613,7 @@
+ \node[stepc,draw=bwc,text=bwc] at (-1.3,-5.6) {3};
+ \node[leg] at (-1.0,-5.6) {Solve week 2 for every realisation at $\widehat{v}_2$ using $\mathcal{L}_2$, and add one averaged cut to $\mathcal{L}_1$};
+ \node[stepc,draw=ubc,text=ubc] at (-1.3,-6.4) {4};
+-\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_1$ to obtain the upper bound $\overline{z}$};
++\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_1$ to obtain the upper bound $U_n$};
+ \end{scope}
+ 
+ %================ (c) Cut approximation ================
+@@ -683,7 +686,7 @@
+ the expected future value functions
+ \parencite[pp.~495--497]{fullnerRebennack2025}.
+ % NEW (Claude, 2026-11-29, Anders): the single-cut formulas with transition probabilities. Draft.
+-With the single-cut approach, the cut added for state $m$ in stage $s$ has the value $\hat{Q}_{\ell}=\sum_{m'}\pi_{mm'}\hat{F}_{m'}$ and the slope $\lambda_{\ell}=\sum_{m'}\pi_{mm'}\lambda_{m'}$, where $\hat{F}_{m'}$ and $\lambda_{m'}$ are obtained by solving stage $s+1$ in state $m'$ from the trial state. The computational effort grows linearly with the number of Markov states \parencite[p.~499]{fullnerRebennack2025}. % src: fullnerRebennack2025 p. 499 (cuts are derived for each state's value function separately; only the transition probabilities enter the intercept and gradient formulas; effort grows linearly with the number of Markov states)
++With the single-cut approach, the cut added for state $m$ in stage $s$ has the value $\widehat{Q}_{\ell}=\beta\sum_{m'}\pi^s_{mm'}\widehat{F}_{s+1,m'}$ and the slope $\lambda_{\ell}=\beta\sum_{m'}\pi^s_{mm'}\lambda_{s+1,m'}$, where $\widehat{F}_{s+1,m'}$ and $\lambda_{s+1,m'}$ are obtained by solving stage $s+1$ in state $m'$ from the trial state. The computational effort grows linearly with the number of Markov states \parencite[p.~499]{fullnerRebennack2025}. % src: fullnerRebennack2025 p. 499 (cuts are derived for each state's value function separately; only the transition probabilities enter the intercept and gradient formulas; effort grows linearly with the number of Markov states)
+ % NEW (Claude, 2026-11-29, Anders): reference to the figure, which now shows the backward pass only. Draft.
+ Figure~\ref{fig:sddp} illustrates the backward pass. The forward pass and the cut approximation are as in Figure~\ref{fig:sddp_original}, except that the Markov state of the next stage is sampled with the transition probabilities and that each Markov state has its own cuts.
+ 
+@@ -756,7 +759,7 @@
+ \node[stepc,draw=bwc,text=bwc] at (-1.3,-5.6) {3};
+ \node[leg] at (-1.0,-5.6) {Solve week 2 in every state $m'$ at $\widehat{v}_2$ using $\mathcal{L}_{2,m'}$, and add one cut, weighted by $\pi^1_{m_1m'}$, to $\mathcal{L}_{1,m_1}$};
+ \node[stepc,draw=ubc,text=ubc] at (-1.3,-6.4) {4};
+-\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_{1,m_1}$ to obtain the upper bound $\overline{z}$};
++\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_{1,m_1}$ to obtain the upper bound $U_n$};
+ \end{scope}
+ 
+ \end{tikzpicture}%
+--- a/Sections/06_mathematical_model.tex
++++ b/Sections/06_mathematical_model.tex
+@@ -606,7 +606,9 @@
+ \subsubsection{Expected Future Value}
+ 
+ The long-term problem is written as a dynamic programming recursion over
+-the weeks. In each week and state, the optimal value is the best sum of
++the weeks. It is the recursion in Eq.~\eqref{eq:sdp_markov}, with the
++reservoir volume as the state $z_s$ and the weekly profit $\Pi_{s,m}$ as
++the immediate return. In each week and state, the optimal value is the best sum of
+ the current week's profit and the discounted expected value of the
+ following weeks. For $s=1,\ldots,N-1$ and $m\in\mathcal M$,
+ \begin{equation}
+--- a/Sections/07_method.tex
++++ b/Sections/07_method.tex
+@@ -111,9 +111,9 @@
+ $\mathcal L_{s,m}$ & Cuts approximating the expected future profit at the end of week $s$, given state $m$ & [--]\\
+ $\widehat Q_{s,m}(V)$ & Cut approximation of $Q_{s,m}(V)$ & [EUR]\\
+ $\alpha_{s,m}$ & Approximated expected future profit at the end of week $s$ in state $m$ & [EUR]\\
+-$z_{s,m}$ & Objective value of the subproblem of week $s$ in state $m$ & [EUR]\\
++$\widehat F_{s,m}$ & Optimal value of the subproblem of week $s$ in state $m$ & [EUR]\\
+ $\widehat v_\ell$ & Trial end-of-week volume at which cut $\ell$ was built & [Mm$^3$]\\
+-$\widehat z_\ell$ & Discounted expected value of the following week's subproblems at the trial volume of cut $\ell$ & [EUR]\\
++$\widehat Q_\ell$ & Value of cut $\ell$ at its trial volume, the discounted expected value of the following week's subproblems & [EUR]\\
+ $\lambda_\ell$ & Slope of cut $\ell$, the discounted expected marginal value of end-of-week volume & [EUR/Mm$^3$]\\
+ $\lambda^E_\ell$ & Marginal water value per MWh of potential generation, Eq.~\eqref{eq:water_value_energy} & [EUR/MWh]\\
+ $B_s$ & Upper bound on the profit of week $s$, Eq.~\eqref{eq:weekly_bound} & [EUR]\\
+@@ -132,11 +132,11 @@
+ \subsubsection{Weekly SDDP Subproblem}
+ 
+ For $s<N$ in state $m$, with incoming volume $V^{\mathrm{in}}_s$,
+-the weekly model is extended with the approximated future profit:
++the weekly model is extended with the approximated future profit, as in the stage problem in Eq.~\eqref{eq:sddp_stage}:
+ \begin{subequations}\label{eq:sddp_subproblem}
+ \begin{align}
+  \max_{x,\,\alpha_{s,m}}\quad
+- & z_{s,m}=
++ & \widehat F_{s,m}=
+  \underbrace{\Pi_{s,m}(x)}_{\text{weekly profit}}
+  +\underbrace{\alpha_{s,m}}_{\text{discounted expected future profit}}
+  \qquad[\mathrm{EUR}]
+@@ -145,7 +145,7 @@
+  & x\in\mathcal X_{s,m}\bigl(V^{\mathrm{in}}_s\bigr),
+  \label{eq:sddp_feasible}\\
+  & \alpha_{s,m}\leq
+- \widehat z_\ell+\lambda_\ell\bigl(v_{s,T,m}-\widehat v_\ell\bigr)
++ \widehat Q_\ell+\lambda_\ell\bigl(v_{s,T,m}-\widehat v_\ell\bigr)
+  &&\forall \ell\in\mathcal L_{s,m}
+  &&[\mathrm{EUR}],
+  \label{eq:cuts}\\
+@@ -193,20 +193,20 @@
+  Q_{s,m}(V)\leq\widehat Q_{s,m}(V)
+  =\min\Bigl\{\overline M_s,\
+  \min_{\ell\in\mathcal L_{s,m}}
+- \bigl[\widehat z_\ell+\lambda_\ell(V-\widehat v_\ell)\bigr]\Bigr\}
++ \bigl[\widehat Q_\ell+\lambda_\ell(V-\widehat v_\ell)\bigr]\Bigr\}
+  \qquad[\mathrm{EUR}].
+  \label{eq:value_approx}
+ \end{equation}
+ A cut for week $s$ and state $m$ is obtained at a trial end-of-week
+ volume $\widehat v_\ell$. First, the subproblem of week $s+1$ is solved
+ in every state $m'$ with incoming volume $\widehat v_\ell$. This gives
+-the optimal value $z_{s+1,m'}$ and the dual value $\lambda_{s+1,m'}$ of
++the optimal value $\widehat F_{s+1,m'}$ and the dual value $\lambda_{s+1,m'}$ of
+ the initial-volume constraint~\eqref{eq:initial_state}
+ \parencite[pp.~361--364]{pereira1991}. Second, these values are weighted
+ by the transition probabilities of the current state, which gives the
+ discounted conditional expectation of the cuts \parencite[p.~7]{philpott2012}:
+ \begin{equation}
+- \widehat z_\ell=\beta\sum_{m'\in\mathcal M}\pi^s_{mm'}\,z_{s+1,m'},
++ \widehat Q_\ell=\beta\sum_{m'\in\mathcal M}\pi^s_{mm'}\,\widehat F_{s+1,m'},
+  \qquad
+  \lambda_\ell=\beta\sum_{m'\in\mathcal M}\pi^s_{mm'}\,\lambda_{s+1,m'}.
+  \label{eq:cut_coefficients}
+@@ -291,7 +291,7 @@
+  \For{$s=N,N-1,\ldots,2$}{
+   \For{$m'\in\mathcal M$}{
+    Solve week $s$ in state $m'$ at $\widehat v_s$ with the latest cuts
+-   or the terminal objective. Store the value $z_{s,m'}$ and the
++   or the terminal objective. Store the value $\widehat F_{s,m'}$ and the
+    incoming-volume dual $\lambda_{s,m'}$\;
+   }
+   \For{$m\in\mathcal M$}{
