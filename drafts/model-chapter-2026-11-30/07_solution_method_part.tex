@@ -1,0 +1,272 @@
+% DRAFT (Claude, 2026-11-30, Anders): proposal built from the group's chapter text of 30 November.
+% Only the changes listed in CHANGES.md are made; every other sentence is the group's. To be reworked by the group.
+%======================================================================
+\subsection{Solution Method with Markov-Chain SDDP}
+\label{sec:algorithm}
+
+Solving the full scenario tree would require following every possible
+sequence of weekly states. Markov-chain stochastic dual dynamic
+programming (SDDP) approximates the expected future profit
+$Q_{s,m}$ from above by linear cuts, with a separate set of cuts for
+each week and Markov state. Each cut already contains the expectation
+over the following week's states, so the backward pass adds one cut per
+predecessor state and trial volume. This section
+presents the subproblem solved in each week, how cuts are built and read
+as water values, how the algorithm is started, and when it stops. The
+same operating constraints are used when the policy is trained and when
+it is evaluated.
+
+Table~\ref{tab:sddp_notation} defines the notation of the solution method.
+
+\begin{longtable}{@{}p{0.20\textwidth}p{0.56\textwidth}p{0.18\textwidth}@{}}
+\caption{Notation of the solution method.}
+\label{tab:sddp_notation}\\
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endhead
+$\mathcal L_{s,m}$ & Cuts approximating the expected future profit at the end of week $s$, given state $m$ & [--]\\
+$\widehat Q_{s,m}(V)$ & Cut approximation of $Q_{s,m}(V)$ & [EUR]\\
+$\alpha_{s,m}$ & Approximated expected future profit at the end of week $s$ in state $m$ & [EUR]\\
+$z_{s,m}$ & Objective value of the subproblem of week $s$ in state $m$ & [EUR]\\
+$\widehat v_\ell$ & Trial end-of-week volume at which cut $\ell$ was built & [Mm$^3$]\\
+$\widehat z_\ell$ & Discounted expected value of the following week's subproblems at the trial volume of cut $\ell$ & [EUR]\\
+$\lambda_\ell$ & Slope of cut $\ell$, the discounted expected marginal value of end-of-week volume & [EUR/Mm$^3$]\\
+$\lambda^E_\ell$ & Marginal water value per MWh of potential generation, Eq.~\eqref{eq:water_value_energy} & [EUR/MWh]\\
+$B_s$ & Upper bound on the profit of week $s$, Eq.~\eqref{eq:weekly_bound} & [EUR]\\
+$\overline M_s$ & Upper bound on discounted profit after week $s$, Eq.~\eqref{eq:initial_bound_value} & [EUR]\\
+$\lambda_{s,m}$ & Dual value of the initial-volume constraint in the subproblem of week $s$ in state $m$ & [EUR/Mm$^3$]\\
+$n$ & Training iteration & [--]\\
+$N^{\max}$ & Maximum number of training iterations & [--]\\
+$\varepsilon_{\mathrm{EUR}}$ & Tolerance on the change in the upper bound between iterations & [EUR]\\
+$U_n$ & Upper bound after iteration $n$, the first-week objective on the forward path & [EUR]\\
+$\Pi_{n,s}$ & Operating profit in week $s$ on the forward path of iteration $n$ & [EUR]\\
+$d_n$ & Terminal storage shortfall on the forward path of iteration $n$ & [Mm$^3$]\\
+$J_n$ & Discounted value of the forward path of iteration $n$, Eq.~\eqref{eq:training_estimate} & [EUR]\\
+\bottomrule
+\end{longtable}
+
+\subsubsection{Weekly SDDP Subproblem}
+
+For $s<N$ in state $m$, with incoming volume $V^{\mathrm{in}}_s$,
+the weekly model is extended with the approximated future profit:
+\begin{subequations}\label{eq:sddp_subproblem}
+\begin{align}
+ \max_{x,\,\alpha_{s,m}}\quad
+ & z_{s,m}=
+ \underbrace{\Pi_{s,m}(x)}_{\text{weekly profit}}
+ +\underbrace{\alpha_{s,m}}_{\text{discounted expected future profit}}
+ \qquad[\mathrm{EUR}]
+ \label{eq:obj_futureprofit}\\
+ \text{s.t.}\quad
+ & x\in\mathcal X_{s,m}\bigl(V^{\mathrm{in}}_s\bigr),
+ \label{eq:sddp_feasible}\\
+ & \alpha_{s,m}\leq
+ \widehat z_\ell+\lambda_\ell\bigl(v_{s,T,m}-\widehat v_\ell\bigr)
+ &&\forall \ell\in\mathcal L_{s,m}
+ &&[\mathrm{EUR}],
+ \label{eq:cuts}\\
+ & \alpha_{s,m}\leq\overline M_s
+ &&&&[\mathrm{EUR}].
+ \label{eq:alpha_bound}
+\end{align}
+\end{subequations}
+
+\textbf{Objective.} The objective~\eqref{eq:obj_futureprofit} adds the
+discounted expected future profit to the weekly profit. The single
+variable $\alpha_{s,m}$ takes the place of $Q_{s,m}$ in
+Eq.~\eqref{eq:bellman}, so the transition probabilities of the current
+state enter through the cuts rather than through the objective.
+
+\textbf{Weekly constraints.} The feasible set in
+Eq.~\eqref{eq:sddp_feasible} contains all constraints of the weekly
+model, with the inputs of week $s$ and state $m$.
+
+\textbf{Future-profit cuts.} Each cut~\eqref{eq:cuts} belongs to week
+$s$ and the current state $m$, and limits the expected future profit as
+a linear function of the end-of-week volume $v_{s,T,m}$. Cut $\ell$ was
+built at the trial volume $\widehat v_\ell$ by solving the subproblem of
+week $s+1$ in every state $m'$ and weighting the results by
+$\pi^s_{mm'}$, as shown in Eq.~\eqref{eq:cut_coefficients}. As the
+problem maximises profit, $\alpha_{s,m}$ takes the tightest value
+allowed by the cuts and the initial bound.
+
+\textbf{Bound on future profit.} Constraint~\eqref{eq:alpha_bound} limits
+$\alpha_{s,m}$ by a valid upper bound on the future profit, defined in
+Eq.~\eqref{eq:initial_bound_value}. It keeps the subproblem bounded during
+initialisation, before any cuts exist.
+
+Week $N$ uses the final-week problem of Eq.~\eqref{eq:final_week}. It has
+no future-profit variable, bound or cuts.
+
+\subsubsection{Cuts and Water Values}
+
+The expected future-profit function is approximated by straight lines,
+called cuts. Each cut gives an upper bound on the expected future profit
+as a function of the end-of-week volume, and the lowest of these bounds
+is the approximation used in the subproblem:
+
+\begin{equation}
+ Q_{s,m}(V)\leq\widehat Q_{s,m}(V)
+ =\min\Bigl\{\overline M_s,\
+ \min_{\ell\in\mathcal L_{s,m}}
+ \bigl[\widehat z_\ell+\lambda_\ell(V-\widehat v_\ell)\bigr]\Bigr\}
+ \qquad[\mathrm{EUR}].
+ \label{eq:value_approx}
+\end{equation}
+A cut for week $s$ and state $m$ is obtained at a trial end-of-week
+volume $\widehat v_\ell$. First, the subproblem of week $s+1$ is solved
+in every state $m'$ with incoming volume $\widehat v_\ell$. This gives
+the optimal value $z_{s+1,m'}$ and the dual value $\lambda_{s+1,m'}$ of
+the initial-volume constraint~\eqref{eq:initial_state}
+\parencite[pp.~361--364]{pereira1991}. Second, these values are weighted
+by the transition probabilities of the current state, which gives the
+discounted conditional expectation of the cuts \parencite[p.~7]{philpott2012}:
+\begin{equation}
+ \widehat z_\ell=\beta\sum_{m'\in\mathcal M}\pi^s_{mm'}\,z_{s+1,m'},
+ \qquad
+ \lambda_\ell=\beta\sum_{m'\in\mathcal M}\pi^s_{mm'}\,\lambda_{s+1,m'}.
+ \label{eq:cut_coefficients}
+\end{equation}
+The same solutions of week $s+1$ are used to build one cut for every
+state $m$ of week $s$, each with its own transition probabilities. Because
+the weekly problems are continuous and linear, each weighted cut bounds
+$Q_{s,m}$ from above, and new cuts tighten the bound at the storage
+levels visited during training.
+
+The slope $\lambda_\ell$ gives the discounted marginal continuation
+value per additional million cubic metres at the trial volume
+\parencite[pp.~2--3, 11]{tilmant2008}. Expressed per MWh of
+potential generation, it becomes
+\begin{equation}
+ \lambda^E_\ell=\frac{\lambda_\ell}{\kappa\eta^G}.
+ \label{eq:water_value_energy}
+\end{equation}
+The water values reported in the case study are the duals of the current
+week's incoming-volume constraint. They measure the marginal change in the
+optimised weekly objective, including current operation. The cut slope
+$\lambda_\ell$ instead averages the successor duals and discounts them
+back one week.
+
+\subsubsection{Initial Bounds and Feasibility}
+
+Before any cuts exist, the future profit is limited only by
+Eq.~\eqref{eq:alpha_bound}, which therefore needs a valid starting value.
+An upper bound on the profit of week $s$ is
+\begin{equation}
+\begin{split}
+ B_s=\max_{m\in\mathcal M}\Bigg\{&
+ \sum_{t\in\mathcal T}\Delta_t
+ P^{G,\max}\max\{C^E_{\mathrm{DA},s,t,m},0\}
+ +\sum_{t\in\mathcal T}\Delta_t
+ P^{P,\max}\max\{-C^E_{\mathrm{DA},s,t,m},0\}
+ \\
+ &+\sum_{f\in\mathcal F^C}
+ \sum_{t\in\mathcal T}\Delta_t R^{\max}_f
+ \left[\max\{C^{C\uparrow}_{f,s,t},0\}
+       +\max\{C^{C\downarrow}_{f,s,t},0\}\right]\Bigg\}
+ \qquad[\mathrm{EUR}].
+\end{split}
+\label{eq:weekly_bound}
+\end{equation}
+The bound allows maximum generation at positive prices, maximum pumping
+at negative prices and maximum reserve sales at positive capacity prices.
+The bound relaxes the competition between these uses for water and
+power and omits the non-positive terminal contribution. Summing the
+discounted weekly bounds gives the initial bound on future profit:
+
+\begin{equation}
+ \overline M_N=0,\qquad
+ \overline M_s=\beta\bigl(B_{s+1}+\overline M_{s+1}\bigr)
+ \qquad (s<N) \qquad[\mathrm{EUR}].
+ \label{eq:initial_bound_value}
+\end{equation}
+
+Every weekly subproblem also has a feasible solution. For any incoming
+volume within the storage limits, the plant can remain idle, sell no
+reserves and spill surplus inflow. A positive shortfall covers any
+remaining deficit at the terminal target.
+
+\subsubsection{Forward and Backward Passes}
+
+An initial forward pass follows one path from week 1 to week $N$ using
+the future-profit bounds alone. It records the volume entering each week.
+Each training iteration then makes a backward pass at these volumes,
+followed by a forward pass with the updated cuts. The last forward pass
+of one iteration supplies the trial volumes for the next.
+Algorithm~\ref{alg:sddp} summarises the procedure.
+
+\begin{algorithm}[htbp]
+\small
+\DontPrintSemicolon
+\caption{Markov-chain SDDP with deterministic within-week operation}
+\label{alg:sddp}
+Set $\mathcal L_{s,m}\gets\emptyset$ for every week and state\;
+Simulate one path from $(V^{\mathrm{init}},m_1)$ and store its incoming
+volumes $\widehat v_1,\ldots,\widehat v_N$\;
+\For{$n=1,\ldots,N^{\max}$}{
+ \For{$s=N,N-1,\ldots,2$}{
+  \For{$m'\in\mathcal M$}{
+   Solve week $s$ in state $m'$ at $\widehat v_s$ with the latest cuts
+   or the terminal objective. Store the value $z_{s,m'}$ and the
+   incoming-volume dual $\lambda_{s,m'}$\;
+  }
+  \For{$m\in\mathcal M$}{
+   Add a cut at $\widehat v_s$ to $\mathcal L_{s-1,m}$ using the
+   discounted coefficients of Eq.~\eqref{eq:cut_coefficients}\;
+  }
+ }
+ Start a new forward path at $(V^{\mathrm{init}},m_1)$\;
+ \For{$s=1,\ldots,N$}{
+  Record $\widehat v_s$ and solve week $s$ with the updated cuts\;
+  \lIf{$s=1$}{record the objective as the upper bound $U_n$}
+  Carry the ending volume into the next week, if any, and follow the
+  next state on the sampled path\;
+ }
+ Record the discounted path profit $J_n$ and apply the stopping rule
+ of Eq.~\eqref{eq:stopping_rule}\;
+}
+\end{algorithm}
+
+The backward pass solves every successor state at the same trial volume.
+Its solutions serve all predecessor states, with a different probability
+row for each predecessor. With $|\mathcal M|$ states and $N$ stages, a completed
+iteration requires $|\mathcal M|(N-1)$ backward solves and $N$ forward
+solves. The $N$ solves of the initial forward pass occur once before
+training. The first forward solve already provides $U_n$.
+
+\subsubsection{Stopping and Interpretation of Bounds}
+
+The first-week objective $U_n$ bounds the optimum on the training
+Markov model from above. Each new cut can only tighten that bound.
+Let $\Pi_{n,s}$ denote the operating profit in week $s$ on the forward
+path of iteration $n$, and let $d_n$ denote the terminal shortfall on
+that path. The discounted value of the path is
+\begin{equation}
+ J_n=\sum_{s=1}^{N}\beta^{s-1}\Pi_{n,s}-\beta^{N-1}C^{\mathrm{short}}d_n .
+ \label{eq:training_estimate}
+\end{equation}
+The continuation value guides the weekly decisions. Adding it to
+realised path profit would count later earnings twice. The recorded
+difference $U_n-J_n$ compares an expected-value bound with one realised
+path and can have either sign.
+
+From the second iteration on, the stopping test is
+\begin{equation}
+ |U_n-U_{n-1}|<\varepsilon_{\mathrm{EUR}} .
+ \label{eq:stopping_rule}
+\end{equation}
+Training stops when a given number of consecutive changes satisfy the inequality.
+A change equal to or above the tolerance resets the count. The first
+iteration supplies the initial bound for this comparison. A stable
+bound indicates that further cuts have recently had little effect at
+the initial state. It does not establish an optimality gap of
+$\varepsilon_{\mathrm{EUR}}$.
+
+Training also ends at the iteration limit $N^{\max}$ or at a time limit,
+and the cuts from the last completed iteration are retained. The settings
+used are given in Table~\ref{tab:training_limits}.

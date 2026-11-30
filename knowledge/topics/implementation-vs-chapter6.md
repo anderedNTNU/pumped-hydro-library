@@ -69,3 +69,5 @@ Weekly objective; running factor and the three unit inequalities; unit reserve l
 - Symbols used but not declared: unit index u, lambda with stage and state index, U_n, J_n, D_n, epsilon, N^max, K, theta. Symbols with two meanings: d (shortfall and paired difference), D (penalty and duration), N (weeks and N^max), Delta (period length and gain).
 - The running rule comes from helseth2016 (eqs. 6, 7, 12, 13, p. 938) and is not cited in the chapter.
 - The text refers to notebooks and software ("the current case notebooks request", "the generator specifies", "the trainer checks").
+
+**Follow-up (2026-11-30):** a proposal for the model chapter without numbers is in `drafts/model-chapter-2026-11-30/` (three files and CHANGES.md). Not in Overleaf.

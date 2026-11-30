@@ -1,0 +1,1112 @@
+\section{Model Scope and Assumptions}
+\label{sec:model_description}
+
+This chapter formulates the operating model of the pumped-storage plant.
+The model is a linear program in which a price-taking producer schedules
+generation, pumping and reserve capacity to maximise revenue. The current model participates in the
+day-ahead market and commits providing symmetric frequency containment
+reserve for normal operation (FCR-N). The formulation has two steps. First, a deterministic weekly problem describes operation when
+the producer knows the prices and inflow for the whole week. Second,
+the weekly problem is extended to long-term planning by carrying stored water between weeks and valuing
+it through the expected future profit. The remaining sections present
+the representation of prices and inflow, the solution procedure with
+Markov-chain SDDP and the evaluation of the resulting operating policy.
+
+
+\subsection{Model Assumptions and Simplifications}
+\label{sec:assumptions}
+The model represents one reservoir, a generating unit and a separate
+pumping unit. A zero pump rating recovers the generation-only configuration.
+The assumptions concern both the physical operation of the
+plant and its participation in the electricity markets.
+Table~\ref{tab:assumptions} lists each assumption together with its
+effect on the model and on how the results should be read.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{0.41\textwidth}p{0.54\textwidth}@{}}
+\caption{Operating-model assumptions and their implications.}
+\label{tab:assumptions}\\
+\toprule
+\textbf{Assumption} & \textbf{Implication for the model and results}\\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\tablename~\thetable\ (continued)}\\
+\toprule
+\textbf{Assumption} & \textbf{Implication for the model and results}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\footnotesize Continued on the next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+The producer is a risk-neutral price taker. &
+The plant can change its sales without affecting market prices, as the prices are input to the model. Decisions
+maximise average profit without a separate penalty for poor outcomes,
+so the chosen schedule may involve more risk than an owner would accept.\\
+\addlinespace
+Prices and inflow are known for the entire current week. &
+The model can time pumping, generation and reserve sales using information
+that would not be fully available in practice. Avoiding forecast errors
+within the week may overestimate achievable operating profit.\\
+\addlinespace
+The pump and turbine have separate waterways, and the lower reservoir
+does not limit operation. &
+Both units can operate at the same time without sharing a waterway limit.
+Pumping never runs out of water in the lower reservoir, and generation
+never fills it. Results therefore apply to plants where these restrictions
+are negligible.\\
+\addlinespace
+Power can vary continuously from zero to rated power. &
+The model can choose low power levels and small reserve adjustments that
+may not be feasible for the actual units. This can overestimate operating
+flexibility and the income available from energy and reserve markets.\\
+\addlinespace
+Head and efficiencies are constant. &
+The model uses the same amount of water per MWh at every storage and power
+level. Changes in head and losses at low power are therefore omitted. Actual generation and pumping consumption may be higher or lower than
+calculated.\\
+\addlinespace
+Inflow is uniform within each week, and spillage is unrestricted. &
+Spreading inflow evenly can make water available earlier or later than
+it actually arrives. Unlimited spillage also lets the model dispose of
+any surplus immediately, which may hide storage problems during high
+inflow and allow excessive pumping when electricity prices are negative.\\
+\addlinespace
+Reserve capacity is accepted at the given price within the specified limits. &
+Every selected reserve sale earns the stated payment, with no risk of bid
+rejection. Energy and reserve decisions are also coordinated without the
+actual auction sequence. These simplifications may overestimate reserve
+income and the ability to choose between markets.\\
+\addlinespace
+Reserve capacity is committed for one period at a time. &
+A sale ties up capacity
+only in the period it is sold for. Contributions may shift between the
+pump and turbine, so the model assumes that this reallocation is
+permitted. Products with longer delivery periods would restrict the
+schedule more and are not represented.\\
+\addlinespace
+Reserve payments cover availability. Activation is not simulated. &
+Activation does not change the scheduled water balance or later decisions.
+Its income, pumping costs and effect on future water availability are
+omitted. The water margin sets aside water for one period of full
+upward activation but does not track repeated activations. The net
+effect on profit is uncertain.\\
+\addlinespace
+A unit must schedule power to supply FCR-N in either direction. &
+At standstill its reserve contribution is zero. More scheduled power
+allows a larger contribution, up to the reserve and headroom limits.
+The schedule remains continuous even when the unit supplies reserves.
+When both units can provide the same reserve service, different turbine and pump contributions can yield the same plant-level commitment and profit.\\
+\addlinespace
+Start-up costs, other operating costs, ramp limits, minimum operating
+times and environmental restrictions are omitted. &
+The units can change power or start and stop between periods without
+these costs or restrictions. This may favour frequent changes in operation
+and overestimate operating profit. The schedule may need adjustment
+before it can be used at an actual plant.\\
+
+\end{longtable}
+\endgroup
+
+\section{Weekly Operating Model}
+\label{sec:framework}
+
+The weekly model determines generation, pumping and reserve sales for
+given prices, inflow and initial storage. All decisions are continuous,
+so the model is a linear program. The value of water left at the end of
+the week is not part of the weekly model and is added in
+Section~\ref{sec:long_term_model}.
+
+\subsection{Conversion Between Water and Energy}
+
+The generating unit converts stored water into electricity, and the
+pumping unit uses electricity to return water to the reservoir. The
+relationship between discharge and power depends on the head and on
+the efficiency of each unit at the chosen operating point. The
+weekly model instead uses one constant conversion factor for generation
+and one for pumping. This keeps the water balance linear for both units.
+
+With a constant head, the energy constant follows from
+\begin{equation}
+ \kappa=2.725H.
+ \label{eq:energy_constant}
+\end{equation}
+Equation~\eqref{eq:energy_constant} combines the conversion from water
+to energy with the physical constants for freshwater at the given head.
+Generating from 1~Mm$^3$ produces $\kappa\eta^G$~MWh, while pumping
+1~Mm$^3$ consumes $\kappa/\eta^P$~MWh. The water balance can therefore
+be written directly in terms of scheduled electrical power, and the
+round-trip efficiency is $\eta^G\eta^P$. Ignoring changes in head and
+part-load losses means that the actual water use per MWh may differ
+from the modelled value, as noted in Table~\ref{tab:assumptions}.
+
+\subsection{Sets, Parameters and Variables}
+
+Tables~\ref{tab:weekly_sets}--\ref{tab:weekly_variables} define the
+notation of the weekly model.
+
+\begin{longtable}{@{}p{0.20\textwidth}p{0.52\textwidth}p{0.22\textwidth}@{}}
+\caption{Sets of the weekly operating model.}
+\label{tab:weekly_sets}\\
+\toprule
+\textbf{Set} & \textbf{Description} & \textbf{Elements}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Set} & \textbf{Description} & \textbf{Elements}\\
+\midrule
+\endhead
+$\mathcal T$ & Operating periods within the week & $t=1,\ldots,T$\\
+$\mathcal F^C$ & Reserve-capacity products & $\{\mathrm{FCR\!-\!N}\}$\\
+$\mathcal F^{C,\mathrm{sym}}$ & Products with equal upward and downward commitments & $\mathcal F^C$\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}p{0.20\textwidth}p{0.56\textwidth}p{0.18\textwidth}@{}}
+\caption{Parameters of the weekly operating model.}
+\label{tab:weekly_parameters}\\
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endhead
+$V^{\min}$ & Minimum reservoir volume & [Mm$^3$]\\
+$V^{\max}$ & Maximum reservoir volume & [Mm$^3$]\\
+$V^{\mathrm{in}}$ & Reservoir volume at the beginning of the week & [Mm$^3$]\\
+$P^{G,\max}$ & Maximum output of the generating unit & [MW]\\
+$P^{P,\max}$ & Maximum consumption of the pumping unit & [MW]\\
+$P^{u,\min}$ & Reference running power for reserve provision by unit $u\in\{G,P\}$ & [MW]\\
+$\gamma_u$ & Scheduled power required per MW of reserve, Eq.~\eqref{eq:running_factor} & [--]\\
+$H$ & Constant hydraulic head & [m]\\
+$\kappa$ & Energy constant at the given head, Eq.~\eqref{eq:energy_constant} & [MWh/Mm$^3$]\\
+$\eta^G$ & Generation efficiency & [--]\\
+$\eta^P$ & Pumping efficiency & [--]\\
+$I$ & Total natural inflow during the week, non-negative & [Mm$^3$]\\
+$\varphi_t$ & Share of weekly inflow assigned to period $t$, with $\varphi_t\geq0$ and $\sum_t\varphi_t=1$ & [--]\\
+$\Delta_t$ & Length of period $t$ & [h]\\
+$C^E_{\mathrm{DA},t}$ & Day-ahead electricity price in period $t$ & [EUR/MWh]\\
+$C^{C\uparrow}_{f,t}$ & Upward capacity price for product $f$ in period $t$ & [EUR/(MW\,h)]\\
+$C^{C\downarrow}_{f,t}$ & Downward capacity price for product $f$ in period $t$ & [EUR/(MW\,h)]\\
+$R^{\max}_f$ & Maximum commitment in each direction of product $f$ & [MW]\\
+$R^{G,\max}$ & Maximum reserve the generating unit can supply in each direction & [MW]\\
+$R^{P,\max}$ & Maximum reserve the pumping unit can supply in each direction & [MW]\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}p{0.20\textwidth}p{0.56\textwidth}p{0.18\textwidth}@{}}
+\caption{Decision variables of the weekly operating model.}
+\label{tab:weekly_variables}\\
+\toprule
+\textbf{Variable} & \textbf{Description} & \textbf{Domain}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Variable} & \textbf{Description} & \textbf{Domain}\\
+\midrule
+\endhead
+$v_0$ & Reservoir volume at the beginning of the week, fixed by Eq.~\eqref{eq:initial_state} [Mm$^3$] & $\mathbb R$\\
+$v_t$ & Reservoir volume at the end of period $t$ [Mm$^3$] & $\mathbb R$\\
+$w_t$ & Spillage during period $t$ [Mm$^3$] & $\geq0$\\
+$p^G_t$ & Generating output in period $t$ [MW] & $\geq0$\\
+$p^P_t$ & Pumping consumption in period $t$ [MW] & $\geq0$\\
+$c^\uparrow_{f,t}$ & Upward capacity committed to product $f$ in period $t$ [MW] & $\geq0$\\
+$c^\downarrow_{f,t}$ & Downward capacity committed to product $f$ in period $t$ [MW] & $\geq0$\\
+$r^{G+}_{f,t}$ & Upward reserve supplied by increasing generation [MW] & $\geq0$\\
+$r^{G-}_{f,t}$ & Downward reserve supplied by decreasing generation [MW] & $\geq0$\\
+$r^{P+}_{f,t}$ & Downward reserve supplied by increasing pumping [MW] & $\geq0$\\
+$r^{P-}_{f,t}$ & Upward reserve supplied by decreasing pumping [MW] & $\geq0$\\
+$x$ & Vector of all decisions of the weekly problem & --\\
+\bottomrule
+\end{longtable}
+
+\subsection{Mathematical Formulation}
+
+\subsubsection*{Objective}
+
+The weekly problem maximises the revenue from selling energy in the
+day-ahead market, net of the cost of pumping, together with the payment
+for reserve capacity made available in each period.
+\begin{align}
+\max_x\ \Pi(x)
+={}&
+\underbrace{
+\sum_{t\in\mathcal T}
+\Delta_t C^E_{\mathrm{DA},t}
+\left(p^G_t-p^P_t\right)
+}_{\text{net day-ahead energy revenue}}
+\label{eq:objective_energy}
+\\
+&+
+\underbrace{
+\sum_{f\in\mathcal F^C}
+\sum_{t\in\mathcal T}
+\Delta_t
+\left(
+C^{C\uparrow}_{f,t}c^\uparrow_{f,t}
++
+C^{C\downarrow}_{f,t}c^\downarrow_{f,t}
+\right)
+}_{\text{reserve-capacity payments}}
+\qquad[\mathrm{EUR}].
+\label{eq:weekly_objective}
+\end{align}
+For FCR-N, $C^{C\uparrow}_{f,t}$ is the quoted capacity price and
+$C^{C\downarrow}_{f,t}=0$. Equal upward and downward commitments thus
+earn a single capacity payment.
+
+\subsubsection*{Constraints}
+
+\textbf{Generation and pumping limits.} Scheduled power and an increase
+in output or consumption must fit within the rated power of the unit.
+Reserve in either direction also requires the unit to be running.
+For unit $u\in\{G,P\}$, the running factor is
+\begin{equation}
+ \gamma_u=
+ \begin{cases}
+ \max\{P^{u,\min}/R^{u,\max},1\}, & R^{u,\max}>0,\\
+ 1, & R^{u,\max}=0 .
+ \end{cases}
+ \label{eq:running_factor}
+\end{equation}
+Writing $f=\mathrm{FCR\!-\!N}$ for the single product, the hourly constraints are
+\begin{subequations}\label{eq:unit}
+\begin{align}
+ p^u_t+r^{u+}_{f,t} &\leq P^{u,\max}
+ && u\in\{G,P\},\ t\in\mathcal T, \label{eq:unit_max}\\
+ \gamma_u r^{u-}_{f,t} &\leq p^u_t
+ && u\in\{G,P\},\ t\in\mathcal T, \label{eq:unit_dec}\\
+ \gamma_u r^{u+}_{f,t} &\leq p^u_t
+ && u\in\{G,P\},\ t\in\mathcal T. \label{eq:unit_inc}
+\end{align}
+\end{subequations}
+Here $+$ and $-$ refer to the change in the unit's own power. For the
+pump, increasing consumption supplies downward reserve to the grid.
+The reference running power is 80~MW for each unit and its reserve
+limit is 20~MW, giving $\gamma_G=\gamma_P=4$. A unit contributing
+10~MW of reserve in one direction must therefore schedule at least
+40~MW. A unit selling no reserve can operate anywhere in its power range.
+
+\textbf{Unit reserve limits.} Each unit can supply only a limited amount
+of reserve in each direction, summed over all products.
+\begin{subequations}\label{eq:unit_reserve_limits}
+\begin{align}
+ \sum_{f\in\mathcal F^C}r^{G+}_{f,t}\leq R^{G,\max},\quad
+ \sum_{f\in\mathcal F^C}r^{G-}_{f,t}
+    &\leq R^{G,\max} &&\forall t\in\mathcal T &&[\mathrm{MW}],
+    \label{eq:gen_reserve_limit}\\
+ \sum_{f\in\mathcal F^C}r^{P+}_{f,t}\leq R^{P,\max},\quad
+ \sum_{f\in\mathcal F^C}r^{P-}_{f,t}
+    &\leq R^{P,\max} &&\forall t\in\mathcal T &&[\mathrm{MW}].
+    \label{eq:pump_reserve_limit}
+\end{align}
+\end{subequations}
+
+\textbf{Reservoir limits and water margin.} The volume at the end of each
+period must lie within the limits of the reservoir. In addition, enough
+water must remain to deliver all upward reserves at full activation for
+the whole period. Upward reserve from the generating unit uses extra
+water, whereas upward reserve from the pump reduces the water that is
+returned to the reservoir.
+\begin{subequations}\label{eq:reservoir}
+\begin{align}
+ V^{\min}\leq v_t&\leq V^{\max}
+       &&\forall t\in\mathcal T &&[\mathrm{Mm}^3],
+       \label{eq:volume_limits}\\
+ v_t-\Delta_t\sum_{f\in\mathcal F^C}
+ \left(\frac{r^{G+}_{f,t}}{\kappa\eta^G}
+       +\frac{\eta^P r^{P-}_{f,t}}{\kappa}\right)
+       &\geq V^{\min} &&\forall t\in\mathcal T &&[\mathrm{Mm}^3].
+       \label{eq:energy_up}
+\end{align}
+\end{subequations}
+Contributions to the water margin are added over products, which allows
+for simultaneous activation. The margin is a storage requirement only,
+since activation itself is not part of the scheduled water balance. No
+margin is needed for downward reserves, because spillage is unrestricted
+and surplus water can always be released.
+
+\textbf{Initial reservoir constraint.} The volume at the start of the week
+equals the water available when the week begins.
+\begin{equation}
+ v_0=V^{\mathrm{in}}
+ \qquad[\mathrm{Mm}^3].
+ \label{eq:initial_state}
+\end{equation}
+
+\textbf{Reservoir balance.} The volume in each period links to the volume
+in the previous period. Storage increases with inflow and pumping and
+decreases with generation and spillage, converted from electrical energy
+to water through the factors of Eq.~\eqref{eq:energy_constant}.
+\begin{equation}
+ v_t=v_{t-1}+\varphi_t I
+       -\frac{\Delta_t}{\kappa\eta^G}p^G_t
+       +\frac{\eta^P\Delta_t}{\kappa}p^P_t-w_t
+       \qquad\forall t\in\mathcal T \qquad[\mathrm{Mm}^3].
+       \label{eq:water_balance}
+\end{equation}
+The weekly inflow is spread evenly over the periods of the week, with
+shares
+\begin{equation}
+ \varphi_t=\frac{\Delta_t}{\sum_{t'\in\mathcal T}\Delta_{t'}}
+ \qquad\forall t\in\mathcal T \qquad[-].
+ \label{eq:uniform_inflow}
+\end{equation}
+Spillage has no upper rate limit in this baseline.
+
+\textbf{Reserve allocation.} The capacity sold in a product must be
+covered by the two units in every period. Upward reserve comes from
+increased generation or reduced pumping, and downward reserve from
+reduced generation or increased pumping. The commitment and its split
+between the units may change from one period to the next, because the
+capacity products are hourly.
+\begin{subequations}\label{eq:commitment}
+\begin{align}
+ c^\uparrow_{f,t}
+ &=r^{G+}_{f,t}+r^{P-}_{f,t}
+ &&\forall f\in\mathcal F^C,\ t\in\mathcal T &&[\mathrm{MW}],
+ \label{eq:alloc_up}\\
+ c^\downarrow_{f,t}
+ &=r^{G-}_{f,t}+r^{P+}_{f,t}
+ &&\forall f\in\mathcal F^C,\ t\in\mathcal T &&[\mathrm{MW}].
+ \label{eq:alloc_down}
+\end{align}
+\end{subequations}
+
+\textbf{Product limits.} The capacity sold in each direction of a product
+is bounded by the maximum commitment of that product, and symmetric
+products require equal upward and downward commitments.
+\begin{subequations}\label{eq:product_limits}
+\begin{align}
+ 0\leq c^\uparrow_{f,t}
+ &\leq R^{\max}_f
+ &&\forall f\in\mathcal F^C,\ t\in\mathcal T &&[\mathrm{MW}],
+ \label{eq:commit_limit}\\
+ 0\leq c^\downarrow_{f,t}
+ &\leq R^{\max}_f
+ &&\forall f\in\mathcal F^C,\ t\in\mathcal T &&[\mathrm{MW}],
+ \label{eq:commit_limit_down}\\
+ c^\uparrow_{f,t}
+ &=c^\downarrow_{f,t}
+ &&\forall f\in\mathcal F^{C,\mathrm{sym}},\ t\in\mathcal T &&[\mathrm{MW}].
+ \label{eq:symmetric}
+\end{align}
+\end{subequations}
+
+\textbf{Non-negativity constraints.}
+\begin{subequations}\label{eq:variable_domains}
+\begin{align}
+ p^G_t,\ p^P_t,\ w_t&\geq0
+    &&\forall t\in\mathcal T,
+    \label{eq:operating_domains}\\
+ r^{G+}_{f,t},\ r^{G-}_{f,t},\ r^{P+}_{f,t},\ r^{P-}_{f,t}&\geq0
+    &&\forall t\in\mathcal T,\ f\in\mathcal F^C.
+    \label{eq:reserve_domains}
+\end{align}
+\end{subequations}
+
+Together, Eqs.~\eqref{eq:unit}--\eqref{eq:variable_domains}
+and the known weekly inputs define the feasible
+set $\mathcal X(V^{\mathrm{in}})$. The deterministic weekly problem
+is a linear program with continuous decision variables. This formulation gives the operating part of each stage. The next
+section adds continuation in intermediate weeks and the storage target
+in the final week.
+
+
+%======================================================================
+\section{From Weekly Operation to Long-Term Planning}
+\label{sec:long_term_model}
+
+The weekly model alone has no reason to keep water at the end of the
+week, since water left in the reservoir earns nothing within that week.
+A pumped-storage plant with a large reservoir, however, can shift energy
+between weeks and seasons, and the value of doing so depends on prices
+and inflow that are not yet known. The long-term model therefore links
+the weeks through the reservoir volume and adds the expected profit of
+later weeks to the profit of the current week. The model retains the hourly constraints of Section~\ref{sec:framework}.
+In the artificial-water (AW) variant, a shortfall penalty also values
+storage at the end of the planning horizon.
+
+\subsection{Weekly Stages and Markov States}
+
+The planning horizon is divided into weekly stages $s\in\mathcal S$.
+A Markov chain selects the day-ahead price and inflow profile for
+each week. In every week, the chain is in one of the Markov states
+$m\in\mathcal M$, and each state specifies the price profile and the
+inflow of that week. The state of the following week is random, with
+probabilities that depend only on the current state. The state is
+observed at the start of the week, so all inputs of the week are then
+known, and the week is operated with the deterministic weekly model.
+The profile multipliers and prescribed transition probabilities are
+given in
+Section~\ref{sec:uncertainty}.
+
+\subsection{Additional Assumptions}
+
+Table~\ref{tab:assumptions_long_term} lists the assumptions that the
+long-term model adds to those of Table~\ref{tab:assumptions}.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{0.41\textwidth}p{0.54\textwidth}@{}}
+\caption{Additional assumptions of the long-term model and their implications.}
+\label{tab:assumptions_long_term}\\
+\toprule
+\textbf{Assumption} & \textbf{Implication for the model and results}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Assumption} & \textbf{Implication for the model and results}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Prices and inflow follow a Markov chain over a small number of weekly states. &
+The distribution of next week's state depends only on the current state,
+so earlier history does not enter the weekly decision. For a given week and state, the model uses a single hourly profile.\\
+\addlinespace
+Each week's state is observed before the week is operated. &
+As in the weekly model, the whole week is known when decisions are made.
+Uncertainty enters only between weeks.\\
+\addlinespace
+Capacity prices are deterministic and the same in all states of a week. &
+Uncertainty in reserve prices and their relation to day-ahead prices
+is not represented.\\
+\addlinespace
+The planning horizon extends beyond the reported period. AW imposes
+a soft storage target at the last hour. &
+Water carried past week 104 can earn income in later weeks. At week
+260, storing another unit of water reduces the shortfall penalty up to
+the target. Water above the target has no terminal payment.\\
+\end{longtable}
+\endgroup
+
+In week $s$ and state $m$, the weekly inputs become
+$C^E_{\mathrm{DA},s,t,m}$, $I_{s,m}$, $C^{C\uparrow}_{f,s,t}$,
+$C^{C\downarrow}_{f,s,t}$ and $V^{\mathrm{in}}_s$, and the weekly
+decisions are indexed in the same way, for example $v_{s,t,m}$ and
+$p^G_{s,t,m}$. The feasible set of the weekly model is written
+$\mathcal X_{s,m}(V^{\mathrm{in}}_s)$, and the weekly profit in
+Eqs.~\eqref{eq:objective_energy}--\eqref{eq:weekly_objective} is
+written $\Pi_{s,m}(x)$.
+
+\subsection{Additional Notation}
+
+Tables~\ref{tab:lt_sets}--\ref{tab:lt_values} define the notation that
+the long-term model and its solution add to that of the weekly model.
+
+\begin{longtable}{@{}p{0.20\textwidth}p{0.52\textwidth}p{0.22\textwidth}@{}}
+\caption{Additional sets of the long-term model.}
+\label{tab:lt_sets}\\
+\toprule
+\textbf{Set} & \textbf{Description} & \textbf{Elements}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Set} & \textbf{Description} & \textbf{Elements}\\
+\midrule
+\endhead
+$\mathcal S$ & Weekly stages & $s=1,\ldots,N$\\
+$\mathcal M$ & Markov states; $m'$ denotes a state in the following week & $m$, $m'$\\
+$\mathcal L_{s,m}$ & Cuts approximating the expected future profit at the end of week $s$, given state $m$ & $\ell$\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}p{0.20\textwidth}p{0.56\textwidth}p{0.18\textwidth}@{}}
+\caption{Additional parameters of the long-term model.}
+\label{tab:lt_parameters}\\
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endhead
+$S$ & Number of weeks in the reported horizon & [--]\\
+$S^{\mathrm{ext}}$ & Number of additional planning weeks that reduce end-of-horizon effects & [--]\\
+$N$ & Total number of planning weeks, $N=S+S^{\mathrm{ext}}$ & [--]\\
+$V^{\mathrm{init}}$ & Reservoir volume at the start of the planning horizon & [Mm$^3$]\\
+$V^{\mathrm{in}}_s$ & Reservoir volume entering week $s$ & [Mm$^3$]\\
+$C^E_{\mathrm{DA},s,t,m}$ & Day-ahead price in period $t$ of week $s$ in state $m$ & [EUR/MWh]\\
+$I_{s,m}$ & Natural inflow in week $s$ in state $m$ & [Mm$^3$]\\
+$C^{C\uparrow}_{f,s,t}$ & Upward capacity price for product $f$ in period $t$ of week $s$, the same in all states & [EUR/(MW\,h)]\\
+$C^{C\downarrow}_{f,s,t}$ & Downward capacity price for product $f$ in period $t$ of week $s$, the same in all states & [EUR/(MW\,h)]\\
+$\pi^s_{mm'}$ & Probability of state $m'$ in week $s+1$, given state $m$ in week $s$ & [--]\\
+$V^{\mathrm{tar}}$ & Final storage target in the AW variant & [Mm$^3$]\\
+$C^{\mathrm{short}}$ & Penalty per unit of terminal shortfall & [EUR/Mm$^3$]\\
+$\beta$ & Weekly discount factor, $0<\beta\leq1$ & [--]\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}p{0.20\textwidth}p{0.56\textwidth}p{0.18\textwidth}@{}}
+\caption{Value functions, solution variables and cut coefficients.}
+\label{tab:lt_values}\\
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endhead
+$d$ & Non-negative terminal storage shortfall in the AW variant & [Mm$^3$]\\
+$F_{s,m}(V)$ & Optimal expected discounted profit from week $s$ to the end of the horizon, in state $m$ with incoming volume $V$ & [EUR]\\
+$Q_{s,m}(V)$ & Expected profit from week $s+1$ onward, discounted to week $s$, given state $m$ in week $s$ and end-of-week volume $V$, Eq.~\eqref{eq:expected_future} & [EUR]\\
+$\widehat Q_{s,m}(V)$ & Cut approximation of $Q_{s,m}(V)$ & [EUR]\\
+$\alpha_{s,m}$ & Approximated expected future profit at the end of week $s$ in state $m$ & [EUR]\\
+$z_{s,m}$ & Objective value of the subproblem of week $s$ in state $m$ & [EUR]\\
+$\widehat v_\ell$ & Trial end-of-week volume at which cut $\ell$ was built & [Mm$^3$]\\
+$\widehat z_\ell$ & Discounted expected value of the following week's subproblems at the trial volume of cut $\ell$ & [EUR]\\
+$\lambda_\ell$ & Slope of cut $\ell$, the discounted expected marginal value of end-of-week volume & [EUR/Mm$^3$]\\
+$\lambda^E_\ell$ & Marginal water value per MWh of potential generation, Eq.~\eqref{eq:water_value_energy} & [EUR/MWh]\\
+$B_s$ & Upper bound on the profit of week $s$, Eq.~\eqref{eq:weekly_bound} & [EUR]\\
+$\overline M_s$ & Upper bound on discounted profit after week $s$, Eq.~\eqref{eq:initial_bound_value} & [EUR]\\
+\bottomrule
+\end{longtable}
+
+\subsection{Reservoir Continuity}
+
+\textbf{Initial and weekly linking constraints.} The first week starts
+from the given initial volume, and each later week starts from the
+volume at the end of the previous week, along the realised sequence of
+states $m_1,m_2,\ldots$. The end volume is passed on whichever successor
+state is realised.
+\begin{subequations}\label{eq:weekly_link}
+\begin{align}
+ V^{\mathrm{in}}_1&=V^{\mathrm{init}}
+ &&&&[\mathrm{Mm}^3],
+ \label{eq:horizon_initial_state}\\
+ V^{\mathrm{in}}_{s+1}&=v_{s,T,m_s}
+ &&\forall s\in\mathcal S\setminus\{N\} &&[\mathrm{Mm}^3].
+ \label{eq:weekly_continuity}
+\end{align}
+\end{subequations}
+Capacity commitments are made period by period and do not carry across
+the end of a week. Reservoir volume is the only physical state carried between weeks.
+The current Markov state determines the distribution of the next one. Figure~\ref{fig:sequence} shows the resulting
+sequence of information and decisions.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small,
+ box/.style={draw,rounded corners=2pt,align=center,text width=36mm,
+              minimum height=17mm}]
+ \node[box] (start) {Observe incoming\\volume and state\\of week $s$};
+ \node[box,right=6mm of start,fill=blue!6] (operate)
+ {Choose operation:\\current profit\\+ future value};
+ \node[box,right=6mm of operate] (next)
+ {Carry end volume\\forward and observe\\state of week $s+1$};
+ \draw[->,thick] (start)--(operate);
+ \draw[->,thick] (operate)--(next);
+\end{tikzpicture}
+\caption{Weekly decisions and the information carried to the next stage.}
+\label{fig:sequence}
+\end{figure}
+
+\subsection{Expected Future Value}
+
+The long-term problem is written as a dynamic programming recursion over
+the weeks. In each week and state, the optimal value is the best sum of
+the current week's profit and the discounted expected value of the
+following weeks. For $s=1,\ldots,N-1$ and $m\in\mathcal M$,
+\begin{equation}
+ F_{s,m}(V)=\max_{x\in\mathcal X_{s,m}(V)}
+ \Bigl\{\Pi_{s,m}(x)
+ +Q_{s,m}\bigl(v_{s,T,m}\bigr)\Bigr\},
+ \label{eq:bellman}
+\end{equation}
+measured in EUR, where the expected future profit, given the current
+state, is
+\begin{equation}
+ Q_{s,m}(V)=\beta\sum_{m'\in\mathcal M}\pi^s_{mm'}\,F_{s+1,m'}(V)
+ \qquad[\mathrm{EUR}].
+ \label{eq:expected_future}
+\end{equation}
+Here $\beta=0.96^{1/52}$. The discount factor is included in $Q_{s,m}$
+and therefore also in its cut approximation. Each possible successor
+starts with the same end-of-week volume.
+
+In the last week the AW model solves
+\begin{equation}
+ F_{N,m}(V)=
+ \max_{\substack{x\in\mathcal X_{N,m}(V),\,d\geq0\\
+                 v_{N,T,m}+d\geq V^{\mathrm{tar}}}}
+       \bigl\{\Pi_{N,m}(x)-C^{\mathrm{short}}d\bigr\}.
+ \label{eq:final_week}
+\end{equation}
+The target is 991.182~Mm$^3$, or 70.9\% of capacity. Each million
+cubic metres of shortfall costs one million EUR. This penalty gives
+$d=\max\{V^{\mathrm{tar}}-v_{N,T,m},0\}$ at the optimum. The shortfall
+appears only in this target and the objective. The physical reservoir
+balance~\eqref{eq:water_balance} holds in every hour, including the last.
+The terminal cost is incurred in week $N$ and discounted to week one
+by $\beta^{N-1}$. Case A2 omits $d$, the target and its penalty, so
+$F_{N,m}(V)=\max_{x\in\mathcal X_{N,m}(V)}\Pi_{N,m}(x)$ in that case.
+All cases have zero continuation beyond the final week,
+\begin{equation}
+ Q_{N,m}(V)=0 .
+ \label{eq:terminal_value}
+\end{equation}
+
+The first $S=104$ weeks form the reporting period. An additional
+$S^{\mathrm{ext}}=156$ weeks bring the planning horizon to $N=260$.
+Every training path starts in the medium state with
+$V^{\mathrm{init}}=1002.366$~Mm$^3$, or 71.7\% of the 1398~Mm$^3$
+reservoir capacity. The lower physical bound is zero.
+
+%======================================================================
+\section{Solution Method with Markov-Chain SDDP}
+\label{sec:algorithm}
+
+Solving the full scenario tree would require following every possible
+sequence of weekly states. Markov-chain stochastic dual dynamic
+programming (SDDP) approximates the expected future profit
+$Q_{s,m}$ from above by linear cuts, with a separate set of cuts for
+each week and Markov state. Each cut already contains the expectation
+over the following week's states, so the backward pass adds one cut per
+predecessor state and trial volume. This section
+presents the subproblem solved in each week, how cuts are built and read
+as water values, how the algorithm is started, and when it stops. The
+same operating constraints are used when the policy is trained and when
+it is evaluated.
+
+\subsection{Weekly SDDP Subproblem}
+
+For $s<N$ in state $m$, with incoming volume $V^{\mathrm{in}}_s$,
+the weekly model is extended with the approximated future profit:
+\begin{subequations}\label{eq:sddp_subproblem}
+\begin{align}
+ \max_{x,\,\alpha_{s,m}}\quad
+ & z_{s,m}=
+ \underbrace{\Pi_{s,m}(x)}_{\text{weekly profit}}
+ +\underbrace{\alpha_{s,m}}_{\text{discounted expected future profit}}
+ \qquad[\mathrm{EUR}]
+ \label{eq:obj_futureprofit}\\
+ \text{s.t.}\quad
+ & x\in\mathcal X_{s,m}\bigl(V^{\mathrm{in}}_s\bigr),
+ \label{eq:sddp_feasible}\\
+ & \alpha_{s,m}\leq
+ \widehat z_\ell+\lambda_\ell\bigl(v_{s,T,m}-\widehat v_\ell\bigr)
+ &&\forall \ell\in\mathcal L_{s,m}
+ &&[\mathrm{EUR}],
+ \label{eq:cuts}\\
+ & \alpha_{s,m}\leq\overline M_s
+ &&&&[\mathrm{EUR}].
+ \label{eq:alpha_bound}
+\end{align}
+\end{subequations}
+
+\textbf{Objective.} The objective~\eqref{eq:obj_futureprofit} adds the
+discounted expected future profit to the weekly profit. The single
+variable $\alpha_{s,m}$ takes the place of $Q_{s,m}$ in
+Eq.~\eqref{eq:bellman}, so the transition probabilities of the current
+state enter through the cuts rather than through the objective.
+
+\textbf{Weekly constraints.} The feasible set in
+Eq.~\eqref{eq:sddp_feasible} contains all constraints of the weekly
+model, with the inputs of week $s$ and state $m$.
+
+\textbf{Future-profit cuts.} Each cut~\eqref{eq:cuts} belongs to week
+$s$ and the current state $m$, and limits the expected future profit as
+a linear function of the end-of-week volume $v_{s,T,m}$. Cut $\ell$ was
+built at the trial volume $\widehat v_\ell$ by solving the subproblem of
+week $s+1$ in every state $m'$ and weighting the results by
+$\pi^s_{mm'}$, as shown in Eq.~\eqref{eq:cut_coefficients}. As the
+problem maximises profit, $\alpha_{s,m}$ takes the tightest value
+allowed by the cuts and the initial bound.
+
+\textbf{Bound on future profit.} Constraint~\eqref{eq:alpha_bound} limits
+$\alpha_{s,m}$ by a valid upper bound on the future profit, defined in
+Eq.~\eqref{eq:initial_bound_value}. It keeps the subproblem bounded during
+initialisation, before any cuts exist.
+
+Week $N$ uses the final-week problem of Eq.~\eqref{eq:final_week}, with
+the terminal treatment appropriate to the case. It has no future-profit
+variable, bound or cuts.
+
+\subsection{Cuts and Water Values}
+
+The expected future-profit function is approximated by straight lines,
+called cuts. Each cut gives an upper bound on the expected future profit
+as a function of the end-of-week volume, and the lowest of these bounds
+is the approximation used in the subproblem:
+
+\begin{equation}
+ Q_{s,m}(V)\leq\widehat Q_{s,m}(V)
+ =\min\Bigl\{\overline M_s,\
+ \min_{\ell\in\mathcal L_{s,m}}
+ \bigl[\widehat z_\ell+\lambda_\ell(V-\widehat v_\ell)\bigr]\Bigr\}
+ \qquad[\mathrm{EUR}].
+ \label{eq:value_approx}
+\end{equation}
+A cut for week $s$ and state $m$ is obtained at a trial end-of-week
+volume $\widehat v_\ell$. First, the subproblem of week $s+1$ is solved
+in every state $m'$ with incoming volume $\widehat v_\ell$. This gives
+the optimal value $z_{s+1,m'}$ and the dual value $\lambda_{s+1,m'}$ of
+the initial-volume constraint~\eqref{eq:initial_state}
+\parencite[pp.~361--364]{pereira1991}. Second, these values are weighted
+by the transition probabilities of the current state, which gives the
+discounted conditional expectation of the cuts \parencite[p.~7]{philpott2012}:
+\begin{equation}
+ \widehat z_\ell=\beta\sum_{m'\in\mathcal M}\pi^s_{mm'}\,z_{s+1,m'},
+ \qquad
+ \lambda_\ell=\beta\sum_{m'\in\mathcal M}\pi^s_{mm'}\,\lambda_{s+1,m'}.
+ \label{eq:cut_coefficients}
+\end{equation}
+The same solutions of week $s+1$ are used to build one cut for every
+state $m$ of week $s$, each with its own transition probabilities. Because
+the weekly problems are continuous and linear, each weighted cut bounds
+$Q_{s,m}$ from above, and new cuts tighten the bound at the storage
+levels visited during training.
+
+The slope $\lambda_\ell$ gives the discounted marginal continuation
+value per additional million cubic metres at the trial volume
+\parencite[pp.~2--3, 11]{tilmant2008}. Expressed per MWh of
+potential generation, it becomes
+\begin{equation}
+ \lambda^E_\ell=\frac{\lambda_\ell}{\kappa\eta^G}.
+ \label{eq:water_value_energy}
+\end{equation}
+The case water-value plots use the dual of the current week's
+incoming-volume constraint. It measures the marginal change in the
+optimised weekly objective, including current operation. The cut slope
+$\lambda_\ell$ instead averages the successor duals and discounts them
+back one week.
+
+\subsection{Initial Bounds and Feasibility}
+
+Before any cuts exist, the future profit is limited only by
+Eq.~\eqref{eq:alpha_bound}, which therefore needs a valid starting value.
+An upper bound on the profit of week $s$ is
+\begin{equation}
+\begin{split}
+ B_s=\max_{m\in\mathcal M}\Bigg\{&
+ \sum_{t\in\mathcal T}\Delta_t
+ P^{G,\max}\max\{C^E_{\mathrm{DA},s,t,m},0\}
+ +\sum_{t\in\mathcal T}\Delta_t
+ P^{P,\max}\max\{-C^E_{\mathrm{DA},s,t,m},0\}
+ \\
+ &+\sum_{f\in\mathcal F^C}
+ \sum_{t\in\mathcal T}\Delta_t R^{\max}_f
+ \left[\max\{C^{C\uparrow}_{f,s,t},0\}
+       +\max\{C^{C\downarrow}_{f,s,t},0\}\right]\Bigg\}
+ \qquad[\mathrm{EUR}].
+\end{split}
+\label{eq:weekly_bound}
+\end{equation}
+The bound allows maximum generation at positive prices, maximum pumping
+at negative prices and maximum reserve sales at positive capacity prices.
+The bound relaxes the competition between these uses for water and
+power and omits the non-positive terminal contribution. Summing the
+discounted weekly bounds gives the initial bound on future profit:
+
+\begin{equation}
+ \overline M_N=0,\qquad
+ \overline M_s=\beta\bigl(B_{s+1}+\overline M_{s+1}\bigr)
+ \qquad (s<N) \qquad[\mathrm{EUR}].
+ \label{eq:initial_bound_value}
+\end{equation}
+
+Every weekly subproblem also has a feasible solution. For any incoming
+volume within the storage limits, the plant can remain idle, sell no
+reserves and spill surplus inflow. A positive shortfall covers any
+remaining deficit at the terminal target.
+
+\subsection{Forward and Backward Passes}
+
+An initial forward pass follows one path from week 1 to week $N$ using
+the future-profit bounds alone. It records the volume entering each week.
+Each training iteration then makes a backward pass at these volumes,
+followed by a forward pass with the updated cuts. The last forward pass
+of one iteration supplies the trial volumes for the next.
+Algorithm~\ref{alg:sddp} summarises the procedure.
+
+\begin{algorithm}[htbp]
+\small
+\DontPrintSemicolon
+\caption{Markov-chain SDDP with deterministic within-week operation}
+\label{alg:sddp}
+Set $\mathcal L_{s,m}\gets\emptyset$ for every week and state\;
+Simulate one path from $(V^{\mathrm{init}},m_1)$ and store its incoming
+volumes $\widehat v_1,\ldots,\widehat v_N$\;
+\For{$n=1,\ldots,N^{\max}$}{
+ \For{$s=N,N-1,\ldots,2$}{
+  \For{$m'\in\mathcal M$}{
+   Solve week $s$ in state $m'$ at $\widehat v_s$ with the latest cuts
+   or the terminal objective. Store the value $z_{s,m'}$ and the
+   incoming-volume dual $\lambda_{s,m'}$\;
+  }
+  \For{$m\in\mathcal M$}{
+   Add a cut at $\widehat v_s$ to $\mathcal L_{s-1,m}$ using the
+   discounted coefficients of Eq.~\eqref{eq:cut_coefficients}\;
+  }
+ }
+ Start a new forward path at $(V^{\mathrm{init}},m_1)$\;
+ \For{$s=1,\ldots,N$}{
+  Record $\widehat v_s$ and solve week $s$ with the updated cuts\;
+  \lIf{$s=1$}{record the objective as the upper bound $U_n$}
+  Carry the ending volume into the next week, if any, and follow the
+  next state on the sampled path\;
+ }
+ Record the discounted path profit $J_n$ and apply the stopping rule
+ of Eq.~\eqref{eq:stopping_rule}\;
+}
+\end{algorithm}
+
+The backward pass solves every successor state at the same trial volume.
+Its solutions serve all predecessor states, with a different probability
+row for each predecessor. With three states and 260 stages, a completed
+iteration requires $3(260-1)=777$ backward solves and 260 forward
+solves. The 260 solves of the initial forward pass occur once before
+training. The first forward solve already provides $U_n$.
+
+\subsection{Stopping and Interpretation of Bounds}
+
+The first-week objective $U_n$ bounds the optimum on the training
+Markov model from above. Each new cut can only tighten that bound.
+Let $\Pi_{n,s}$ denote the operating profit on the forward path of
+iteration $n$, and let $D_n=C^{\mathrm{short}}d_n$ in the AW model
+and $D_n=0$ in Case A2. The path value recorded by the trainer is
+\begin{equation}
+ J_n=\sum_{s=1}^{N}\beta^{s-1}\Pi_{n,s}-\beta^{N-1}D_n .
+ \label{eq:training_estimate}
+\end{equation}
+The continuation value guides the weekly decisions. Adding it to
+realised path profit would count later earnings twice. The recorded
+difference $U_n-J_n$ compares an expected-value bound with one realised
+path and can have either sign.
+
+For $n\geq2$ the trainer tests
+\begin{equation}
+ |U_n-U_{n-1}|<\varepsilon_{\mathrm{EUR}} .
+ \label{eq:stopping_rule}
+\end{equation}
+Training stops after three consecutive changes satisfy the inequality.
+A change equal to or above the tolerance resets the count. The first
+iteration supplies the initial bound for this comparison. A stable
+bound indicates that further cuts have recently had little effect at
+the initial state. It does not establish an optimality gap of
+$\varepsilon_{\mathrm{EUR}}$.
+
+The current settings are given in Table~\ref{tab:training_limits}.
+All trainers also have a six-hour time limit and retain the cuts from
+the last completed iteration. Individual saved runs record the settings
+used to produce them.
+\begin{table}[htbp]
+\centering
+\caption{Configured stopping limits for the stochastic trainers.}
+\label{tab:training_limits}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Trainer & $\varepsilon_{\mathrm{EUR}}$ [EUR] & $N^{\max}$ [iterations]\\
+\midrule
+Reference model with AW & $2{,}000$ & 100\\
+Cases A and A2 & $200{,}000$ & 30\\
+Case B & $10{,}000$ & 30\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Representation of Prices and Inflow}
+\label{sec:uncertainty}
+
+\subsection{Weekly Samples and Representative States}
+
+Each of the five training weather years, 2011--2015, contributes
+52 consecutive model weeks of 168 hours. For each week, the base
+day-ahead profile is taken from NVE's simulated 2030 prices for NO2 in
+that weather year. The inflow profile uses the corresponding first
+364 days of Jogla inflow. If $q_{s,j}$ is the original mean discharge
+in m$^3$/s on day $j$ of week $s$, the base volume for that week is
+\begin{equation}
+ I_s^{\mathrm{base}}=7.4935\,\frac{86{,}400}{10^6}
+                  \sum_{j=1}^{7}q_{s,j}
+ \qquad [\mathrm{Mm}^3].
+ \label{eq:inflow_proxy}
+\end{equation}
+The factor 7.4935 scales Jogla inflow to the Duge proxy. The model
+spreads the resulting state-dependent volume evenly across the 168 hours.
+
+The three states are constructed by multiplying the base day-ahead
+prices and inflow by the factors in Table~\ref{tab:state_factors}.
+The hourly FCR-N price profile uses the first 8736 chronological NO2
+hours from 2025, repeated by model hour in each weather year. It is
+common to all three states. The labels refer to the day-ahead price
+multiplier. Multiplying a negative price by the high-state factor
+makes it more negative.
+
+\begin{table}[htbp]
+\centering
+\caption{Multipliers applied to the base profiles in each weekly state.}
+\label{tab:state_factors}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+State & Day-ahead price & Weekly inflow & FCR-N price\\
+\midrule
+High   & 1.20 & 0.90 & 1.00\\
+Medium & 1.00 & 1.00 & 1.00\\
+Low    & 0.80 & 1.10 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Transitions Between Weeks}
+
+Rows of the transition matrix give the current state and columns give
+the following state, both in the order high, medium, low. The generator
+specifies the same probabilities for every transition, including
+transitions between model years,
+\begin{equation}
+ (\pi^s_{mm'})_{m,m'\in\mathcal M}=
+ \begin{pmatrix}
+  0.50 & 0.30 & 0.20\\
+  0.25 & 0.50 & 0.25\\
+  0.20 & 0.30 & 0.50
+ \end{pmatrix}
+ \qquad (s<N).
+ \label{eq:transition}
+\end{equation}
+Week one has the medium profile with probability one. For example, week
+two then uses the high, medium and low profiles with probabilities
+0.25, 0.50 and 0.25. The same transition rows enter the backward-pass
+expectations in Eq.~\eqref{eq:cut_coefficients}.
+
+%======================================================================
+\section{Policy Evaluation and Plant Comparisons}
+\label{sec:evaluation}
+
+\subsection{Evaluation on Common Paths}
+
+Each plant configuration is trained with its own parameters and cuts.
+The reference trainer draws states during simulation using seed 42.
+Cases A, A2 and B use a shared bank generated with seed 42 from the
+same Markov law. Path zero supplies the initial volumes for the first
+backward pass. Each completed iteration $n$ then uses path $n$ from
+the bank of 200 training paths.
+
+Cases A and B evaluate each configuration on the same sequence of
+states within each path, using the saved cuts and its own reservoir
+trajectory. The evaluation bank uses seed 1042 and excludes sequences
+matching the first 104 weeks of any training path, including the
+initial path. These simulations sample new sequences of the training
+profiles. The current case notebooks request 100 paths in Case A and
+1000 in Case B.
+
+\subsection{Reported Profit and Remaining Water}
+
+For configuration $\boldsymbol\theta$ and evaluation path $k$, the
+discounted profit earned in the first $S$ weeks is
+\begin{equation}
+ J^{(S)}_k(\boldsymbol\theta)=
+ \sum_{s=1}^{S}\beta^{s-1}\Pi_{k,s}(\boldsymbol\theta).
+ \label{eq:oos_profit}
+\end{equation}
+This measure includes day-ahead and reserve-capacity revenue net of
+pumping purchases. At week 104 the policy still uses its continuation
+cuts to choose ending storage. The case profit totals include only
+realised market earnings through that week. Ending storage, gross
+generation, pumping, FCR-N capacity-hours and spillage are reported
+separately.
+
+For two configurations, the estimated gain is the mean of the
+within-path differences,
+\begin{equation}
+ d_k=J^{(S)}_k(\boldsymbol\theta_1)-J^{(S)}_k(\boldsymbol\theta_0),
+ \qquad \Delta\mathcal V=\frac{1}{K}\sum_{k=1}^K d_k .
+ \label{eq:delta_v}
+\end{equation}
+Here $K$ is the number of evaluation paths. Cases A and B report a
+normal-approximation 95\% interval for the mean difference,
+$\Delta\mathcal V\pm1.96\,s_d/\sqrt K$, where $s_d$ is the sample
+standard deviation of the paired differences.
+
+\subsection{Evaluation on Unseen Weekly Data and Perfect Foresight}
+
+The reference model also has a separate evaluation using 2016--2020
+weather-year inputs. For each stage, the preprocessor assigns the test
+week to the training state with the closest mean day-ahead price for
+that stage, measured by absolute difference. The weekly decision uses
+the test hourly prices and inflow, and the saved cuts for the assigned
+state. The policy is run through weeks 1--104 of this single test
+sequence. Repeating this sequence reproduces the same inputs and
+does not provide independent weather paths.
+
+The perfect-information benchmark solves one deterministic LP with all
+260 test weeks revealed at once, under the same operating constraints,
+weekly discount and final shortfall penalty. The comparison extracts
+the first 104 weeks of that solution. Perfect foresight bounds profit
+for the full common objective. The benchmark's first-104-week earnings
+alone need not bound the policy's earnings over that shorter period.
+
+\subsection{Plant Configurations and Storage Duration}
+
+All configurations use a 205~MW turbine, a constant 220~m head and
+generation and pumping efficiencies of 0.90. The FCR-N commitment
+limit is 20~MW in each direction for the plant as a whole. Case A
+compares 163~MW of pumping capacity with zero, with the terminal target
+enabled. Case B varies pumping capacity over 0, 50, 100, 150, 200 and
+250~MW with the same target. It compares adjacent capacities path by
+path and divides the incremental profit by 50~MW to obtain the gain
+per added MW. Changing pump capacity leaves its reserve-running
+parameter at 80~MW. A 50~MW pump can thus offer at most 12.5~MW in
+a direction from the running rule alone, and upward changes in its own
+power are also subject to headroom.
+
+For a positive rated power the full-power duration between the storage
+limits, ignoring inflow and reserve commitments, follows directly from
+the water balance,
+\begin{subequations}\label{eq:durations}
+\begin{align}
+ D^G&=\frac{(V^{\max}-V^{\min})\kappa\eta^G}{P^{G,\max}},
+ \label{eq:generation_duration}\\
+ D^P&=\frac{(V^{\max}-V^{\min})\kappa}{\eta^P P^{P,\max}}.
+ \label{eq:pumping_duration}
+\end{align}
+\end{subequations}
+Both durations are measured in hours. Pumping duration is undefined for
+the zero-pump configuration.
+
+Case A2 isolates the effect of terminal treatment on incoming-water
+values. It trains the same two pump capacities as Case A with the
+target and penalty disabled. Let $W_{a,p}(s,m,V)$ denote the
+incoming-volume dual at a common week, state and storage, where
+$a$ indicates AW on or off and $p$ is the pump rating in MW.
+The comparison computes the change in water value caused by AW at
+each rating and the difference between those two changes,
+\begin{equation}
+ (W_{\mathrm{on},163}-W_{\mathrm{off},163})
+ -(W_{\mathrm{on},0}-W_{\mathrm{off},0}).
+ \label{eq:interaction}
+\end{equation}
+By default, the calculation uses the medium state and 21 equally
+spaced storage levels for each of weeks 1--104. These are differences
+in EUR/Mm$^3$. The profit comparisons in Eq.~\eqref{eq:delta_v} are
+in EUR. Investment costs are excluded from the operating model.
+
+\section{Model Validation}
+\label{sec:model_validation}
+
+The trainer checks that all 260 stages contain the expected hourly
+profile for each state. The case comparisons check the saved cuts
+against the training inputs and shared path bank before comparing
+policies. The paired design holds the weekly inputs fixed when comparing
+plant configurations.
+
+The Case A water-value analysis checks the incoming-volume dual by
+solving the same weekly problem at nearby initial volumes. At 25, 50
+and 75\% filling, it compares the dual with the centred difference
+in optimised value over a step of 1~Mm$^3$ on each side. It makes
+this comparison in weeks 15, 25 and 260, for both pump configurations
+and all three states. On a linear segment the two slopes coincide.
+At a kink, the centred difference can average slopes on either side
+of the trial volume. The final-week diagnostic also records ending
+storage, shortfall and the corresponding penalty so that the effect of
+the terminal target can be inspected directly.

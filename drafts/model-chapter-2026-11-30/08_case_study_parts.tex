@@ -1,0 +1,249 @@
+% DRAFT (Claude, 2026-11-30, Anders): proposal built from the group's chapter text of 30 November.
+% Only the changes listed in CHANGES.md are made; every other sentence is the group's. To be reworked by the group.
+%======================================================================
+% Text and numbers moved out of the model and method chapters. The sentences are the group's own.
+\subsection{Model Instance}
+\label{sec:model_instance}
+
+The model is applied with one reserve-capacity product, FCR-N, which is
+symmetric. Its quoted capacity price is entered as the upward price, and
+the downward price is zero.
+
+With a constant head, the energy constant follows from
+\begin{equation}
+ \kappa=2.725H.
+ \label{eq:energy_constant}
+\end{equation}
+
+The reference running power is 80~MW for each unit and its reserve
+limit is 20~MW, giving $\gamma_G=\gamma_P=4$. A unit contributing
+10~MW of reserve in one direction must therefore schedule at least
+40~MW.
+
+Here $\beta=0.96^{1/52}$.
+The target is 991.182~Mm$^3$, or 70.9\% of capacity. Each million
+cubic metres of shortfall costs one million EUR.
+
+The first $S=104$ weeks form the reporting period. An additional
+$S^{\mathrm{ext}}=156$ weeks bring the planning horizon to $N=260$.
+Every training path starts in the medium state with
+$V^{\mathrm{init}}=1002.366$~Mm$^3$, or 71.7\% of the 1398~Mm$^3$
+reservoir capacity. The lower physical bound is zero.
+
+With three states and 260 stages, a completed iteration requires $3(260-1)=777$ backward solves and 260 forward
+solves. The 260 solves of the initial forward pass occur once before training.
+
+The current settings are given in Table~\ref{tab:training_limits}.
+All trainers also have a six-hour time limit and retain the cuts from
+the last completed iteration. Individual saved runs record the settings
+used to produce them.
+\begin{table}[htbp]
+\centering
+\caption{Configured stopping limits for the stochastic trainers.}
+\label{tab:training_limits}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Trainer & $\varepsilon_{\mathrm{EUR}}$ [EUR] & $N^{\max}$ [iterations]\\
+\midrule
+Reference model with AW & $2{,}000$ & 100\\
+Cases A and A2 & $200{,}000$ & 30\\
+Case B & $10{,}000$ & 30\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\subsection{Representation of Prices and Inflow}
+\label{sec:uncertainty}
+
+\subsubsection{Weekly Samples and Representative States}
+
+Each of the five training weather years, 2011--2015, contributes
+52 consecutive model weeks of 168 hours. For each week, the base
+day-ahead profile is taken from NVE's simulated 2030 prices for NO2 in
+that weather year. The inflow profile uses the corresponding first
+364 days of Jogla inflow. If $q_{s,j}$ is the original mean discharge
+in m$^3$/s on day $j$ of week $s$, the base volume for that week is
+\begin{equation}
+ I_s^{\mathrm{base}}=7.4935\,\frac{86{,}400}{10^6}
+                  \sum_{j=1}^{7}q_{s,j}
+ \qquad [\mathrm{Mm}^3].
+ \label{eq:inflow_proxy}
+\end{equation}
+The factor 7.4935 scales Jogla inflow to the Duge proxy. The model
+spreads the resulting state-dependent volume evenly across the 168 hours.
+
+The three states are constructed by multiplying the base day-ahead
+prices and inflow by the factors in Table~\ref{tab:state_factors}.
+The hourly FCR-N price profile uses the first 8736 chronological NO2
+hours from 2025, repeated by model hour in each weather year. It is
+common to all three states. The labels refer to the day-ahead price
+multiplier. Multiplying a negative price by the high-state factor
+makes it more negative.
+
+\begin{table}[htbp]
+\centering
+\caption{Multipliers applied to the base profiles in each weekly state.}
+\label{tab:state_factors}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+State & Day-ahead price & Weekly inflow & FCR-N price\\
+\midrule
+High   & 1.20 & 0.90 & 1.00\\
+Medium & 1.00 & 1.00 & 1.00\\
+Low    & 0.80 & 1.10 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Transitions Between Weeks}
+
+Rows of the transition matrix give the current state and columns give
+the following state, both in the order high, medium, low. The generator
+specifies the same probabilities for every transition, including
+transitions between model years,
+\begin{equation}
+ (\pi^s_{mm'})_{m,m'\in\mathcal M}=
+ \begin{pmatrix}
+  0.50 & 0.30 & 0.20\\
+  0.25 & 0.50 & 0.25\\
+  0.20 & 0.30 & 0.50
+ \end{pmatrix}
+ \qquad (s<N).
+ \label{eq:transition}
+\end{equation}
+Week one has the medium profile with probability one. For example, week
+two then uses the high, medium and low profiles with probabilities
+0.25, 0.50 and 0.25. The same transition rows enter the backward-pass
+expectations in Eq.~\eqref{eq:cut_coefficients}.
+
+%======================================================================
+\subsection{Policy Evaluation and Plant Comparisons}
+\label{sec:evaluation}
+
+\subsubsection{Evaluation on Common Paths}
+
+Each plant configuration is trained with its own parameters and cuts.
+The reference trainer draws states during simulation using seed 42.
+Cases A, A2 and B use a shared bank generated with seed 42 from the
+same Markov law. Path zero supplies the initial volumes for the first
+backward pass. Each completed iteration $n$ then uses path $n$ from
+the bank of 200 training paths.
+
+Cases A and B evaluate each configuration on the same sequence of
+states within each path, using the saved cuts and its own reservoir
+trajectory. The evaluation bank uses seed 1042 and excludes sequences
+matching the first 104 weeks of any training path, including the
+initial path. These simulations sample new sequences of the training
+profiles. The evaluation uses 100 paths in both Case A and Case B.
+
+\subsubsection{Reported Profit and Remaining Water}
+
+For configuration $\boldsymbol\theta$ and evaluation path $k$, the
+discounted profit earned in the first $S$ weeks is
+\begin{equation}
+ J^{(S)}_k(\boldsymbol\theta)=
+ \sum_{s=1}^{S}\beta^{s-1}\Pi_{k,s}(\boldsymbol\theta).
+ \label{eq:oos_profit}
+\end{equation}
+This measure includes day-ahead and reserve-capacity revenue net of
+pumping purchases. At week 104 the policy still uses its continuation
+cuts to choose ending storage. The case profit totals include only
+realised market earnings through that week. Ending storage, gross
+generation, pumping, FCR-N capacity-hours and spillage are reported
+separately.
+
+For two configurations, the estimated gain is the mean of the
+within-path differences,
+\begin{equation}
+ d_k=J^{(S)}_k(\boldsymbol\theta_1)-J^{(S)}_k(\boldsymbol\theta_0),
+ \qquad \Delta\mathcal V=\frac{1}{K}\sum_{k=1}^K d_k .
+ \label{eq:delta_v}
+\end{equation}
+Here $K$ is the number of evaluation paths. Cases A and B report a
+normal-approximation 95\% interval for the mean difference,
+$\Delta\mathcal V\pm1.96\,s_d/\sqrt K$, where $s_d$ is the sample
+standard deviation of the paired differences.
+
+\subsubsection{Evaluation on Unseen Weekly Data and Perfect Foresight}
+
+The reference model also has a separate evaluation using 2016--2020
+weather-year inputs. For each stage, the preprocessor assigns the test
+week to the training state with the closest mean day-ahead price for
+that stage, measured by absolute difference. The weekly decision uses
+the test hourly prices and inflow, and the saved cuts for the assigned
+state. The policy is run through weeks 1--104 of this single test
+sequence. Repeating this sequence reproduces the same inputs and
+does not provide independent weather paths.
+
+The perfect-information benchmark solves one deterministic LP with all
+260 test weeks revealed at once, under the same operating constraints,
+weekly discount and final shortfall penalty. The comparison extracts
+the first 104 weeks of that solution. Perfect foresight bounds profit
+for the full common objective. The benchmark's first-104-week earnings
+alone need not bound the policy's earnings over that shorter period.
+
+\subsubsection{Plant Configurations and Storage Duration}
+
+All configurations use a 205~MW turbine, a constant 220~m head and
+generation and pumping efficiencies of 0.90. The FCR-N commitment
+limit is 20~MW in each direction for the plant as a whole. Case A
+compares 163~MW of pumping capacity with zero, with the terminal target
+enabled. Case B varies pumping capacity over 0, 50, 100, 150, 200 and
+250~MW with the same target. It compares adjacent capacities path by
+path and divides the incremental profit by 50~MW to obtain the gain
+per added MW. Changing pump capacity leaves its reserve-running
+parameter at 80~MW. A 50~MW pump can thus offer at most 12.5~MW in
+a direction from the running rule alone, and upward changes in its own
+power are also subject to headroom.
+
+For a positive rated power the full-power duration between the storage
+limits, ignoring inflow and reserve commitments, follows directly from
+the water balance,
+\begin{subequations}\label{eq:durations}
+\begin{align}
+ D^G&=\frac{(V^{\max}-V^{\min})\kappa\eta^G}{P^{G,\max}},
+ \label{eq:generation_duration}\\
+ D^P&=\frac{(V^{\max}-V^{\min})\kappa}{\eta^P P^{P,\max}}.
+ \label{eq:pumping_duration}
+\end{align}
+\end{subequations}
+Both durations are measured in hours. Pumping duration is undefined for
+the zero-pump configuration.
+
+Case A2 isolates the effect of terminal treatment on incoming-water
+values. It trains the same two pump capacities as Case A with the
+target and penalty disabled. Let $W_{a,p}(s,m,V)$ denote the
+incoming-volume dual at a common week, state and storage, where
+$a$ indicates AW on or off and $p$ is the pump rating in MW.
+The comparison computes the change in water value caused by AW at
+each rating and the difference between those two changes,
+\begin{equation}
+ (W_{\mathrm{on},163}-W_{\mathrm{off},163})
+ -(W_{\mathrm{on},0}-W_{\mathrm{off},0}).
+ \label{eq:interaction}
+\end{equation}
+By default, the calculation uses the medium state and 21 equally
+spaced storage levels for each of weeks 1--104. These are differences
+in EUR/Mm$^3$. The profit comparisons in Eq.~\eqref{eq:delta_v} are
+in EUR. Investment costs are excluded from the operating model.
+
+\subsection{Model Validation}
+\label{sec:model_validation}
+
+The trainer checks that all 260 stages contain the expected hourly
+profile for each state. The case comparisons check the saved cuts
+against the training inputs and shared path bank before comparing
+policies. The paired design holds the weekly inputs fixed when comparing
+plant configurations.
+
+The Case A water-value analysis checks the incoming-volume dual by
+solving the same weekly problem at nearby initial volumes. At 25, 50
+and 75\% filling, it compares the dual with the centred difference
+in optimised value over a step of 1~Mm$^3$ on each side. It makes
+this comparison in weeks 15, 25 and 260, for both pump configurations
+and all three states. On a linear segment the two slopes coincide.
+At a kink, the centred difference can average slopes on either side
+of the trial volume. The final-week diagnostic also records ending
+storage, shortfall and the corresponding penalty so that the effect of
+the terminal target can be inspected directly.
