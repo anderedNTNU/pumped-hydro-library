@@ -71,3 +71,4 @@ Weekly objective; running factor and the three unit inequalities; unit reserve l
 - The text refers to notebooks and software ("the current case notebooks request", "the generator specifies", "the trainer checks").
 
 **Follow-up (2026-11-30):** a proposal for the model chapter without numbers is in `drafts/model-chapter-2026-11-30/` (three files and CHANGES.md). Not in Overleaf.
+**In Overleaf (2026-11-30, thesis commit 1088c85):** chapter 6 replaced by the model without numbers; the method part appended to `07_method.tex` and the case-study parts to `08_case_study.tex`, both marked "MOVED FROM CHAPTER 6". Decision D-006. The reference check finds no undefined reference, citation key or duplicate label; the report was not compiled locally.
