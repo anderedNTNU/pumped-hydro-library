@@ -72,3 +72,19 @@ Weekly objective; running factor and the three unit inequalities; unit reserve l
 
 **Follow-up (2026-11-30):** a proposal for the model chapter without numbers is in `drafts/model-chapter-2026-11-30/` (three files and CHANGES.md). Not in Overleaf.
 **In Overleaf (2026-11-30, thesis commit 1088c85):** chapter 6 replaced by the model without numbers; the method part appended to `07_method.tex` and the case-study parts to `08_case_study.tex`, both marked "MOVED FROM CHAPTER 6". Decision D-006. The reference check finds no undefined reference, citation key or duplicate label; the report was not compiled locally.
+
+## 7. Chapters 6 to 8 against the supervisor's comments on notation and spelling (2026-11-30)
+Sources: the group's notes from the meetings of 2026-10-29 and 2026-11-18 (`supervisor-meetings.md`) and the written feedback of 2026-11-27 (`drafts/supervisor-feedback-2026-11-27/FEEDBACK.md`).
+
+**Followed:** weekly problem first, then the whole problem; s for the stage and t = 1,...,T for the periods, no K for the last period (D-005); no separate g or density, one energy constant and no bare 3600; no on/off variables; the incoming volume is a parameter of the weekly problem; fixed seeds for training (42) and evaluation (1042) and the same paths in all cases; two reported years; British spelling throughout chapters 6 to 8.
+
+**Not followed or open:**
+1. Written feedback point 4 (notation in the theory that is reused in the model chapter). The two chapters still differ: the theory writes the cut as alpha <= Q-hat_l + lambda_l (z_{s+1} - z-hat_l), the method writes alpha <= z-hat_l + lambda_l (v - v-hat_l), so z-hat_l is the trial state in one and the cut value in the other; z is the state in the theory and the objective value of the subproblem in the method; the theory has the discount factor outside alpha, the model has it inside Q and the cuts; F_s(z_s, m) against F_{s,m}(V); pi_{mm'} against pi^s_{mm'}; f_s is the immediate return in the theory and f is the product index in the model; v_i is the dual variable in the theory and v_t the reservoir volume in the model.
+2. Meeting 29.10: "spillage in the upper reservoir in the period" for the decision variable. The table says "Spillage during period t".
+3. Meeting 29.10: a maximum on spill. The model has free spill, and the meeting of 18.11 uses free spill as the reason for complete recourse. To be settled with the supervisor.
+4. Meeting 29.10: the constraint on deliverability of reserve energy (the water margin) is probably redundant. It is still in the model.
+5. Meeting 18.11: evaluate 1000 times on the training data. The saved evaluations of Case A and Case B have 100 paths.
+6. Meeting 18.11: complete recourse. The method part argues that every weekly subproblem is feasible but does not use the term or refer to the theory chapter.
+7. Meeting 18.11: explain the choice of the number of iterations as a story. Not written; four Case B runs and the reference run stopped on the iteration limit.
+8. "program" (chapters 3 and 6) against "programme" (two places in the literature review, written on 2026-11-30).
+9. "hour" and "period", "turbine" and "generating unit" are both used in chapter 6.
