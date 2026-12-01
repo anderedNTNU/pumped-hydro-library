@@ -1,0 +1,837 @@
+IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 14, NO. 1, JANUARY 2023                                                                         381
+
+             Hydropower Aggregation by Spatial
+            Decomposition--An SDDP Approach
+
+                             Arild Helseth , Senior Member, IEEE, and Birger Mo
+
+   Abstract--The balance between detailed technical description,              aFct            Right-hand side for feasibility cut, in GWh.
+representation of uncertainty and computational complexity is cen-            CdDt            Marginal value for demand, in  /GWh.
+tral in long-term scheduling models applied to hydro-dominated                CgGt            Marginal cost for thermal gen., in  /GWh.
+power system. The aggregation of complex hydropower systems                   CR              Marginal cost of curtailment, in  /GWh.
+into equivalent energy representations (EER) is a commonly                    ht              Max. change in discharge, in m3/s.
+used technique to reduce dimensionality and computation time in               Datk            Firm demand, in GWh.
+scheduling models. This work presents a method for coordinating                               Inflow correlation matrix.
+the EERs with their detailed hydropower system representation                                 Fraction of controllable inflow to EER.
+within a model based on stochastic dual dynamic programming                   at              Max. capacity on line , in GWh.
+(SDDP). SDDP is applied to an EER representation of the hy-                   Ft              Inflow white noise.
+dropower system, where feasibility cuts derived from optimization                             Efficiency at segment n, in MW/m3/s.
+of the detailed hydropower are used to constrain the flexibility of            t              Best efficiency point, in MW/m3/s.
+the EERs. These cuts can be computed either before or during the                              Best eff. to sea, in MW/m3/s.
+execution of the SDDP algorithm and allow system details to be                nh              Best eff. for controllable inflow, in MW/m3/s.
+captured within the SDDP strategies without compromising the                  hb              Conversion to Mm3;
+convergence rate and state-space dimensionality. Results in terms             hbS             Conversion to GWh.
+of computational performance and system operation are reported                hbC             Coefficients for feasibility cut, fraction.
+from a test system comprising realistic hydropower watercourses.              w               Energy inflow to EER, in GWh.
+                                                                                              Average energy inflow to EER, in GWh.
+   Index Terms--Hydroelectric power generation, optimization                  e               Inflow to module, in Mm3;
+methods, power generation scheduling, stochastic processes.                   p/v, v/i        Average inflow, in Mm3;
+                                                                                              Inflow mean value, in GWh.
+            NOMENCLATURE                                                      Iat             Number of scenarios s in SDDP forward it.
+                                                                              I~at            Volume coeff. for Benders cut, in  /GWh.
+                                                                                              Vector of inflow coefficients for Benders cut.
+Index Sets                                                                    Iht             Max. generation capacity, in GWh.
+aA                                                                            I~ht
+c  CB/F                                                                                       Max. price-elastic demand, in GWh.
+d  Da       Set of price areas.                                               at
+g  Ga       Set of Benders (B) or feasibility (F) cuts.                                       Max./Min. EER generation, in GWh.
+h  Ha       Set of price-elastic demands.                                     NS
+kK          Set of thermal units.                                                             Max. generation capacity, in MW.
+            Set of hydropower modules.                                        avct            End-of horizon valuation of water.
+   L+a /-   Set of time steps within decision stage.                          z               Upper bound for discharge segment, in m3/s.
+n  Nh                                                                            G            Inflow standard deviation, in GWh.
+j  Sh/C     Set of lines directed to (+) or from (-) a;                       P  gt           Number of decision stages t;
+            Set of discharge segments.                                                        Max./Min. EER reservoir volume, in GWh.
+j  hD/B/S                                                                     P  D            Max./Min. reservoir volume, in Mm3;
+            Set of hydropower modules, defined Section III-                      dt           Wind power, in GWh.
+            A;                                                                            H   Fraction of weekly time covered by step k;
+            Set of upstream modules discharging (D), by-                      P  Hat,  P  at  Distribution factors for volume.
+            passing (B) or spilling (S) to h.                                                 Distribution factors inflow.
+                                                                              P  H            Vector of normalized inflows zat.
+                                                                                 ht
+
+                                                                              
+                                                                              QnDht
+
+                                                                              at
+
+                                                                              T
+
+Parameters                                                                    V at, V at
+                                                                              V ht, V ht
+cBt         Right-hand side for Benders cut, in ;                             Watk
+
+   Manuscript received 9 May 2022; revised 19 August 2022 and 28 September    k
+2022; accepted 11 October 2022. Date of publication 14 October 2022; date of  aVht
+current version 19 December 2022. This work was supported by the Research     aIht
+Council of Norway under Grant 309892. Paper no. TSTE-00475-2022. (Corre-      zt
+sponding author: Arild Helseth.)
+                                                                              Decision Variables
+   The authors are with the Energy Systems, SINTEF Energy Research, 7491
+Trondheim, Norway (e-mail: arild.helseth@sintef.no; birger.mo@sintef.no).     t               Future expected cost, in ;
+
+   Color versions of one or more figures in this article are available at     f tk Flow on line , in GWh.
+https://doi.org/10.1109/TSTE.2022.3214497.                                    pgGtk Generation from thermal unit, in GWh.
+
+   Digital Object Identifier 10.1109/TSTE.2022.3214497
+
+            1949-3029 © 2022 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                               See https://www.ieee.org/publications/rights/index.html for more information.
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+382                                                                  IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 14, NO. 1, JANUARY 2023
+
+pdDtk      Price-elastic demand, in GWh.                             than the water in each reservoir, was introduced in [26], and
+paHtk                                                                is often found to be a reasonable approximation for systems
+phHtk      Hydropower generation per EER, in GWh.                    with large regulation capability and hydrologically homogenous
+qaStk                                                                basins [27]. As discussed in [28], and later demonstrated in [29],
+qhDtk      Hydropower generation per module, in MW.                  local constraints on reservoirs, flows and generations are not
+qnDhtk                                                               explicitly accounted for in such aggregated models, which may
+qhBtk      Spillage from EER reservoir, in GWh.                      lead to suboptimal use of hydropower resources.
+qhStk      Discharge through station, in m3/s.
+ratk       Discharge through segment, in m3/s.                          Various techniques have been applied to coordinate the rep-
+vt         Bypass passing station, in m3/s.                          resentation of EERs and the detailed hydropower system within
+           Spillage from reservoir, in m3/s.                         LTS models. In the EMPS model, which is widely applied for
+vatk                                                                 analyses of the Nordic power market, a detailed drawdown
+           Curtailed power, in GWh.                                  model based on heuristics is applied to dynamically improve
+vhtk                                                                 the EER representation within a framework based on stochastic
+           Vector of EER reservoir volumes vat, in GWh.              dynamic programming and system simulation [30], [31]. In
+xt, yt     EER reservoir volume, in GWh.                             the official Brazilian LTS model NEWAVE, the various EER
+ytPk /ytE  Reservoir volume, in Mm3;                                 attributes are estimated prior to running the SDDP model, as
+                                                                     discussed in [25]. A method to consider hydraulically coupled
+           State and stage variables.                                systems in the construction of the EERs is presented in [32].
+                                                                     Moreover, a comparison between the use of EERs per subsystem
+           Slack variables, in GWh.                                  and per cascade is provided in [33]. The NEWAVE model
+                                                                     allows for a hybrid approach, where the individual reservoirs are
+                           I. INTRODUCTION                           considered in a first part of the planning horizon and then coupled
+                                                                     to an EER representation covering the remaining horizon [15].
+L ONG-TERM scheduling (LTS) of hydropower storages                   The hybrid approach is primarily useful when the LTS model is
+      is an important task in hydro-dominated power systems          part of a toolchain leading to operational decisions.
+which is typically accommodated in a single optimization model
+with a planning horizon of multiple years. LTS models support           Recent works apply genetic algorithms [34] and bilevel opti-
+operational decision making through computation of strategies        mization [35], [36] to build hydropower equivalents for shorter-
+for hydropower utilization in terms of dual information (water       term and deterministic hydropower scheduling models. Despite
+values or prices) or volume targets. These strategies are applied    promising results, these approaches do not easily fit into LTS
+in medium- and short-term models [1], and the coordination of        model frameworks based on stochastic dynamic programming
+such models can be organized in scheduling toolchains, as is         principles.
+the current practice in countries such as Brazil and Norway [2].
+In addition, LTS models are used for planning tasks, such as            Based on the literature review above, there is clearly a need
+system analyses [3], expansion planning [4], and maintenance         for LTS models and methodologies based on approximation
+planning [5]. While LTS models emphasize on the representation       of the detailed hydropower system, appropriately balancing
+of uncertainties over the planning horizon typically using a rather  the trade-off between accuracy of results and computational
+coarse description of the technical system, shorter-term models      performance. Considering typical LTS application areas,
+are oriented towards deterministic formulations and a detailed       modest computation times are important to facilitate many
+physical system description [6], [7]. System simplifications in      and frequently repeated analyses. In this context, we propose
+LTS models could lead to time-inconsistent policies [8], re-         a method where the LTS problem is modeled by use of EERs
+vealing a need for embedding more details from the short-term        to represent the hydropower, and SDDP is applied to solve the
+scheduling into LTS models [9]. However, as LTS models are           problem. It is demonstrated how each EER can interact with
+typically not used for detailed system dispatch, one is primarily    its underlying detailed hydropower description through linear
+interested in the impact of the finer technical details rather than  inequalities (referred to as feasibility cuts in the following)
+the detailed results.                                                added in the SDDP algorithm. Provided trial EER solutions,
+                                                                     the feasibility cuts are derived by separately optimizing the
+   A variety of methodologies have been proposed for solving         detailed hydropower watercourses, and thus represent the
+the LTS problem, see e.g. the review by [10]. The use of methods     system limitations through a spatial decomposition approach.
+based on optimization has matured over the last decades [11],        The overall motivation is to increase the accuracy of hydropower
+and in particular the stochastic dual dynamic programming            representation in LTS models, while maintaining the conver-
+(SDDP) algorithm introduced in [12] has been widely applied          gence properties and low state space dimensionality obtained
+in operative scheduling models [13], [14], [15], and is subject to   when representing complex hydropower systems by EERs.
+improvements and extensions by the research community [16],
+[17], [18], [19], [20], [21], [22].                                     Unlike previous works, the use of feasibility cuts provides
+                                                                     a formal linkage between the aggregated and the detailed hy-
+   Although SDDP allows for efficient treatment of systems with      dropower representation per EER within the SDDP algorithm.
+multiple reservoirs, explicit treatment of physical reservoirs in    In contrast to the hybrid approach in [15], hydropower details are
+large-scale systems may lead to prohibitive computation times,       considered through the entire planning horizon seen by SDDP.
+as demonstrated for the Norwegian system in [23]. A commonly         The use of global feasibility cuts to deal with functionality that
+used practice for reducing computational complexity is to ag-
+gregate the physical description of watercourses (or cascades)
+into an equivalent energy representation (EER) of the reservoirs
+and plants [13], [15], [24], [25]. The use of EERs, where the
+sum of potential energy in the reservoirs is represented rather
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+HELSETH AND MO: HYDROPOWER AGGREGATION BY SPATIAL DECOMPOSITION--AN SDDP APPROACH                       383
+
+is not explicit in the SDDP formulation has previously been
+
+applied for embedding risk measures [37], [38] in LTS model
+
+formulations. Differently from those works, we use feasibility
+
+cuts to facilitate spatial decomposition, coordinating aggregated
+
+and detailed hydropower representations within the SDDP algo-
+
+rithm.
+
+The main contributions from this work can be summarized as
+
+follrowAs:methodology for dynamically constraining the EER of
+
+   hydropower within the SDDP algorithm by use of feasibil-
+
+   ity cuts per watercourse is presented. The feasibility cuts
+
+   can be computed in the forward SDDP iterations and are
+
+   shared among different states within each decision stage,
+
+   and thus allows computationally efficient integration with
+
+r  the SDDP algorithm.             computed prior  to  solving the
+   The use of feasibility cuts
+
+   SDDP model is described. Through a priori computation             Fig. 1. Aggregation of a hydropower watercourse (left) to an EER (right).
+
+   and removal of identical cuts it is demonstrated that com-
+
+   putation time can be significantly reduced without com-
+
+   promising solution quality.                                       multi-stage Benders decomposition. The problem in (1) can be
+                                                                     decomposed into stage-wise nested linear programming (LP)
+             II. PROBLEM DESCRIPTION                                 problems of type:
+
+   The LTS optimization problem is generally defined in (1),         Qt(xt-1) = min ft(xt, yt) + t(xt)  (2a)
+comprising state variables xt and stage variables yt for each                      xt ,yt
+decision stage t. One seeks to find an operating strategy that min-
+imizes the expected cost of supplying electricity in (1a), account-  s.t. (xt, yt)  Xt(xt-1, t)         (2b)
+ing for the end-of-horizon valuation of stored water in (xT ),
+and respecting constraints in (1b)­(1d). In this work a planning        The variable t expresses the future expected cost function
+horizon of multiple years is applied, assuming weekly decision       seen from the end of stage t. This variable will gradually be
+stages, allowing a finer time discretization within the week.        constrained by Benders cuts constructed in the SDDP iterations,
+Reservoir volumes and inflows for the EERs are considered            as will be explained in detail later.
+as state variables. The stage variables represent the operational
+decisions to be made in each stage, while state variables transfer      In Section III we elaborate on the stage-wise decision problem
+information about the system state between stages.                   in (2), while the solution strategy for solving (1) is outlined in
+                                                                     Section IV.
+
+        min               E   T                        (1a)                         III. STAGE-WISE DECISION PROBLEM
+   (x1,y1),...,(xT ,yT )
+                                 ft(xt, yt) + (xT )                     In this section the stage-wise decision problem in (2) is de-
+                                                                     scribed in detail. It is assumed that the hydropower is aggregated
+                             t=1                                     in EERs and that each EER represents a single watercourse and
+                                                                     belongs to a separate price area (or bidding zone). These assump-
+             s.t. Wxt + Hxt-1 + Gyt = h(t) (1b)                      tions are without loss of generality, as the formulations could
+                                                                     be adapted so that an EER represents multiple watercourses
+                          Byt = 0                      (1c)          and with multiple EERs within a price area. Further division
+                                                                     of multiple EERs per watercourse, as discussed in [32], is not
+                          (xt, yt)  Xt                               possible without modeling adjustments.
+
+                          t  {1, 2, . . . , T }        (1d)
+
+   The constraints are indicated in (1b)-(1d), where the initial     A. Hydropower System Aggregation
+state vector x0 is given, Xt is the feasible set for the decision
+variables of time step t, and W, H, G, and B, are matrices of           The procedure for aggregating a watercourse to an EER is
+suitable dimensions. The expectation in (1a) is taken over the       illustrated in Fig. 1 and described below. A watercourse com-
+stochastic inflow. Inflow to the EERs is represented by a vector     prises connected hydropower modules, each with a reservoir and
+autoregressive model of first order according to the procedure       a power station, as illustrated within the stapled rectangle to the
+described in [39]. The right-hand-side parameter vector h(t) in      upper left in Fig. 1. Inflow is directed into the reservoirs, and
+(1b) is dependent on the random vector of inflow "white noise"       both reservoirs and power stations may have zero capacity in a
+t whose distribution is known, and where t are the realizations.     module, such as the dummy reservoir with zero storage capacity
+                                                                     in module 2 in Fig. 1.
+   The problem in (1) can be classified as a multi-stage stochas-
+tic optimization problem, which may be efficiently solved by            Hydropower generation for a power station is represented
+decomposition techniques [40]. In the following we will use          as a piecewise linear and concave relationship between power
+the SDDP algorithm, which is a sampling-based variant of
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+384                                                                        IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 14, NO. 1, JANUARY 2023
+
+                                                                                                   P  H   =    (1  -  at)  ·  I~at        (4e)
+                                                                                                      at
+
+                                                                                                   P  H   =           eP   H              (4f )
+                                                                                                      at                   ht
+
+                                                                                                               hHa
+
+Fig. 2. Relationship between power and discharge for a hydropower module.     The aggregated hydropower description in (4) will, for most
+                                                                           detailed system configurations, overestimate the flexibility of
+and discharge, represented by a set of discharge segments with             the hydropower system, since energy conversion refers to best
+                                                                           efficiencies and EER capacities are found as the sum of module
+decreasing efficiency, as illustrated in Fig. 2. A power station           capacities. In Section III-C it is described how the flexibility of
+                                                                           EERs can be constrained by linear inequalities found by opti-
+typically comprises multiple generation units, and [41] provides           mizing operation of the detailed hydropower system. It should be
+                                                                           noted that EER parameters can be derived differently, to incor-
+a description on how power station production functions can be             porate features such as the dependency of energy conversion and
+                                                                           maximum power generation on reservoir level, and losses in the
+derived through data per generation unit. Each hydropower sta-             non-controllable inflows due to spillage, see e.g. [25], [26], [32],
+tion has a best efficiency point hb which represents the efficiency        [42]. In the presented approach, it is recommended to include
+of the first segment.                                                      such features in the detailed hydropower model described in
+                                                                           Section III-C to further constrain EER operation by feasibility
+   A best efficiency point referred to sea level can be defined            cuts.
+as in (3a), where hS comprises the modules from module h
+and downstream. Converting inflow for a reservoir h to EER                 B. Decision Problem
+
+energy inflow involves a separation between controllable and                  The decision problem for a week t is defined as an LP problem
+                                                                           in (5), detailing the general formulation in (2). The hydropower
+non-controllable water. For each module we define best effi-               system is aggregated in EERs, and the vector of EER volumes
+                                                                           (vt-1 = [vat0, a]) and normalized EER inflows (zt-1) from the
+ciency referred sea level for the controllable part of the inflow          previous stage are considered state variables.
+in (3b), where hC comprises the modules from module h and
+downstream starting at the first reservoir with non-zero storage           Qt(vt-1, zt-1) = min                                CgGtpgGtk
+capacity. From the example in Fig. 1, S1 = 1C = {1, 2, 3},
+S2 = {2, 3}, C2 = {3}, 3S = C3 = {3}.                                                                        kK aA gGa
+
+     hbS =             hb                                                  -         CdDtpdDtk + CRratk + t                                        (5a)
+
+                             (3a)                                             dDa                                                                  (5b)
+                                                                                                                                             a (5c)
+                  jSh                                                      zt = zt-1 + t                                            z
+                                                                                                                                                   (5d)
+     hbC =             hb    (3b)                                                                                                         a, k (5e)
+
+                  jCh                                                      Iat = atzat + at                                               a, k (5f)
+
+   The properties of the EER per decision stage t are defined              vt-1 = vt-1                                         v             c (5g)
+in (4). These parameters are calculated in advance and kept                                                                                , k (5h)
+constant when optimizing the system by use of SDDP. Average                vatk - vat,k-1 + paHtk + qaStk = kIat                          g, k (5i)
+energy inflow is found in (4a), and the controllable fraction of                                                                          g, k (5j)
+the energy inflow is defined in (4b). Maximum and minimum                  paHtk +          pGgtk -            pdDtk + ratk               a, k (5k)
+storage capacities are found in (4d) and (4c), respectively. The
+maximum generation capacity of the EER is found as the sum of                        gGa               dDa                                   a (5l)
+the individual capacities in (4f), while the minimum generation
+depends on non-controllable inflow in (4e).                                       +         f tk -             f tk  Datk - Watk
+
+                                                                                     L+ a                 La-
+
+     I~at =       ehbS I~ht  (4a)                                          t +           avctvatK +                azctzat  cBt
+
+                             (4b)                                                 aA                      aA
+                             (4c)
+             hHa             (4d)                                          - F t  f tk  F t
+
+     at =    hHa ehbC I~ht                                                 0      pGgtk     P  G
+                  Iat                                                                          gt
+
+     V at =       ehbS V ht                                                0      pDdtk     P  D
+                                                                                               dt
+
+             hHa                                                              H      pHatk         H
+                                                                              at                   at
+     V at =       ehbS V ht                                                P                   P
+
+             hHa                                                           V at  vatk  V at
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+HELSETH AND MO: HYDROPOWER AGGREGATION BY SPATIAL DECOMPOSITION--AN SDDP APPROACH                                           385
+
+   The objective in (5a) is to minimize the costs associated with     = aVhtva,t-1 + kaIhtIat              h  Ha, k = 1     (6b)
+operation of the system in the current decision period and the
+expected cost of operating system in the future. The current          vhtk - vht,k-1 + w qhDtk + qhBtk + qhStk
+cost comes from thermal generation and curtailment of price-
+inelastic demand, while the coverage of price-elastic demand is       - w           qjDtk +       qjBtk +       qjStk
+seen as a revenue. The future expected cost is represented by t
+which is constrained by Benders cuts in (5g).                                  jhD           jhB           jhS
+
+   A vector autoregressive model of first order representing          = kaIhtIat                  h  Ha, k  K \ 1           (6c)
+the weekly normalized inflow to EERs is described in (5b).
+The correlation matrix () and residuals ( t) are fitted to ob-        qhDtk =       qnDhtk                 h  Ha, k         (6d)
+servations, where residuals are adapted to a three-parameter
+lognormal distribution according to [39]. The normalized inflow                nNh
+is converted to energy inflow in (5c). Note that the inflow model
+always generates non-negative energy inflows. In (5d) a copy of       - ht  qhDtk - qhDt,k-1  ht h  Ha, k  K \ 1 (6e)
+the EER reservoir volume state variables are taken, for the ease of
+finding their dual values v. EER energy balances are provided         0  qnDhtk  QDnht            n, h  Ha, k               (6f )
+in (5e). These balances are only considered when feasibility cuts
+of type (9) are not added to (5), such as in case REF in Section V,   0  qhBtk  QhBt                       h  Ha, k         (6g)
+to provide a linkage between the initial and final EER storages.
+An energy balance for each price area and time step is defined in     V ht  vhtk  V ht                     h  Ha, k         (6h)
+(5f), allowing exchange of energy between price areas. Benders
+cuts in (5g) are constructed in the backward iteration of the                      enhqnDhtk + ykPt  pHatk      aptk        k (6i)
+SDDP algorithm based on sensitivities of the state variables,
+found as dual values from (5b) and (5d), as will be described         hHa nNh
+in Section IV-A. Variable boundaries are presented in (5h)­(5l),
+where boundaries in (5k) and (5l) are obtained from (4e)-(4f)              ehbS vhK + ytE  vat                  avt         (6j)
+and (4c)-(4d), respectively.
+                                                                      hHa
+   The decision problem in (5) decides on the EER hydropower
+generation per time step (pHatk) and its final stored energy (vt =    va,t-1 = va,t-1                           avt         (6k)
+[vatK , a]). These decisions are in turn checked in (6), and fea-
+sibility cuts of type (9) may be added to (5) to further constraint   Iat = Iat                                        iat  (6l)
+the EER decision, as will be elaborated on in the following.
+Note that additional EER constraints explicitly formulated in            The objective in (6a) is to minimize the use of slack variables
+(5) could help guiding the decision problem towards feasible          for constraints (6i) and (6j). Hydropower modules h are con-
+EER decisions when no or few feasibility cuts are available, but      nected through the three possible waterways discharge, bypass
+such experiments were not pursued in this work.                       and spillage. Each module has associated sets comprising up-
+                                                                      stream modules discharging (hD), bypassing (hB) and spilling
+C. Disaggregation                                                     (hS) to it. Water balances are defined for the first (6b) and
+                                                                      subsequent (6c) time steps for each module, accounting for the
+   The aggregated hydropower description will tend to overes-         hydrological topology provided by the waterways. A concave
+timate the capability of the detailed hydropower system. In this      relationship between power and discharge is facilitated by dis-
+section it is described how the feasibility of the EER decisions      charge segments, as described in Section III-A and illustrated in
+from (5) related to hydropower generation (pHatk) and energy vol-     Fig. 2. The total discharge is found in (6d). Ramping constraints
+ume at the end of the decision period (vt) for a state defined by     on discharge are included in (6e). Boundaries on discharge,
+vt-1 and Iat can be validated considering detailed hydropower         bypass, and reservoir volume are provided in (6f), (6g) and
+description per EER. The EER solution is disaggregated to a           (6h), respectively. These boundaries are often subject to seasonal
+detailed representation by applying the same conversion factors       variations, e.g., due to environmental constraints on river flows
+and mappings that were used for the aggregation. In the LP            and reservoir levels. The constraints in (6i) and (6j) serve to
+problem in (6) the feasibility of the aggregated results is checked.  check the feasibility of the schedules of generation per time step
+                                                                      and volume at the end of the decision stage obtained from the
+Zat(paHtk, vt, vt-1, Iat) = min ykPt + ytE                (6a)        EER in (5). Finally, copies of the state variables are introduced
+                                                                      in (6k) and (6l) to ease the computation of their dual values,
+                                                      kK              which are needed in the creation of feasibility cuts.
+
+vhtk + w qhDtk + qhBtk + qhStk                                           Note that the hydropower production function illustrated in
+                                                                      Fig. 2 and represented in (6i) can be improved to include the
+- w       qjDtk +       qjBtk +       qjStk                           dependency of power output on net head (or reservoir volumes).
+                                                                      Improvements need to comply with the convexity of (6) to avoid
+     jhD           jhB           jhS                                  compromising the validity of the feasibility cuts. As an example,
+                                                                      the piecewise linear formulation in [43] which represents the
+                                                                      relationship between power production, discharge, volume, and
+                                                                      spillage, could be embedded in (6).
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+386                                                                      IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 14, NO. 1, JANUARY 2023
+
+   The parameters aVht define the fraction of initial energy             where
+reservoir volume to be distributed to the individual reservoirs.
+In this work aVht are defined by the relative energy storage             aFt = -Zat +      aptkpaHtk + avtvat + avtva,t-1 + ai Iat.
+capability of the reservoir capacities according to (7a). Similarly,
+the parameters aIht defined in (7b) provide fractions of energy                        kK
+inflow volumes to be distributed to the individual reservoirs, and
+are based on average annual inflow (I~h).                                   The feasibility cut in (9) constrains the solution space for the
+                                                                         EER production and storage decisions, and can be added to (5).
+                   aVht =   hbS V ht                   (7a)              As the problem formulated in (6) is convex and the SDDP state
+                   aIht =  iHa ibS V it                (7b)              variables are accounted for, the feasibility cuts in (9) can be
+                                                                         shared among different states in the same decision stage [44].
+                            hbS I~ht                                     The addition of feasibility cuts (9) to the decision problem (5)
+                           iHa ibS I~it                                  do not require additional slack variables to ensure relatively
+                                                                         complete recourse in the SDDP algorithm.
+   One should strive to let the parameters aVhtk and aIht re-
+flect the most likely distribution for each decision stage in the           Note that the spatial decomposition provided by coordinating
+planning horizon. In the case of disaggregating EER storage to           solutions of (5) and (6) by feasibility cuts (9) has similarities
+hydropower modules, more advanced distribution parameters                to Lagrangian Relaxation techniques frequently proposed in the
+could resemble different strategies in the typical filling and           literature for solving the hydrothermal scheduling problem [41].
+depletion seasons of the individual reservoirs [30]. The same            However, it is not necessary to solve (6) for each time (5) is
+reasoning cannot be used for inflow, as its disaggregation is            solved within the SDDP algorithm. In Section IV it is described
+determined by nature and not strategic decisions.                        how the EER feasibility can be constrained by feasibility cuts
+                                                                         constructed dynamically as part of the SDDP algorithm or even
+   Note that the distribution parameters suggested in (7a) and           constructed prior to running SDDP. Although the use of feasibil-
+(7b) can be seen as rough estimates, and that higher precision           ity cuts is well known within multi-stage Benders decomposition
+can be introduced by deploying detailed knowledge about the              algorithms [40], the application to facilitate spatial decomposi-
+system at hand and its initial state. Although there are different       tion within the LTS problem has, to the best of our knowledge,
+ways of defining the distribution parameters, one should keep in         not been addressed in the previous technical literature.
+mind that they must be independent of the EER state variables
+to comply with SDDP convexity requirements and to facilitate                The feasibility cut coefficients are obtained as dual variables
+cut sharing.                                                             from (6i)­(6l). While the coefficients p reflect the marginal
+                                                                         cost of the generation requirement in (6i), the coefficients v,
+D. Feasibility Cuts                                                      v and i reflect the cost (resp. benefit) of having more (resp.
+                                                                         less) water available for generation. Provided an initial reservoir
+   By considering the decision problem in (5) as the master              volume va,t-1, inflow Iat and distribution parameters V and I ,
+problem and the hydropower feasibility problems in (6) as                the constraint in (9) will inform the decision problem in (5) if
+subproblems, one can apply two-stage Benders decomposition               the proposed:
+to coordinate the solutions to achieve optimality of (5) while
+respecting the feasibility check. Let paHtk and vat be a decision           a) Generation schedule pHatk is not feasible for all time steps
+from (5) to be evaluated in (6). If this trial decision is feasible, no         k. In this case (6i) is binding for the non-feasible time steps
+slack variables are used in (6) and the objective function value                k with aptk = 1.0, while the other coefficients are zero.
+Zat and dual values in (6) are zero. If not, the linear inequality
+in (8) (reformulated to (9)) can be constructed and added to               b) Target reservoir volume vat is not feasible. In this case (6j)
+(5) to constrain the EER decisions. This inequality involves                    is binding with avt = 1.0, while the other coefficients are
+all subproblem state variables (paHtk, vat, va,t-1, and Iat), and               zero.
+allows EER decision variables (paHtk and vat) to adjust to prepare
+for feasible hydropower operation. We use the term feasibility              c) Combination of generation schedule and target volume is
+cut to describe (9) due to the feasibility check performed in (6)               not feasible. In this case one or more 0 < aptk  1.0 and
+and in line with the terminology and formulation in [40] (Section               0 < av  1.0.
+5.1.b).
+                                                                            While cases a) and b) concern the capacity of the system,
+     0  Zat +      aptk pHatk - paHtk + avt vat - vat                    case c) concerns the trade-off between energy generation and
+                                                                         energy storage. The different types of cuts are visualized in two
+               kK                                                        dimensions in Fig. 3 . The feasible region is colored grey and is
+                                                                         constrained by cuts c1­c4, where c1 is of type a), c2 of type b),
+     + vat va,t-1 - va,t-1 + iat Iat - Iat             (8)               and c3­c4 of type c).
+
+The inequality in (8) can be rearranged as                                  A cut reflecting case c) informs the optimization problem in
+                                                                         (5) that it cannot decide on a high generation and a high final stor-
+         aptkpHatk + avtvat + vatva,t-1 + ai tIat  aFt, (9)              age at the same time, it needs to compromise on one (or both) of
+                                                                         them. Consider the case where (5) suggest maximum generation
+     kK                                                                  throughout the decision period. When evaluated in (6), all dis-
+                                                                         charge segments in (6i) are activated, where the last segment has
+                                                                         the lowest water conversion efficiency (as illustrated in Fig. 2).
+                                                                         Thus, the energy discharge in (5) is likely to underestimate the
+                                                                         actual water usage needed in (6) to meet the suggested generation
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+HELSETH AND MO: HYDROPOWER AGGREGATION BY SPATIAL DECOMPOSITION--AN SDDP APPROACH                                                                                 387
+
+                                                                         the stabilization of the lower bound may serve as an alternative
+                                                                         criterion [45].
+
+                                                                            2) Backward Iteration: Benders cuts at the end of the plan-
+                                                                         ning horizon t = T can be obtained from a predefined final value
+                                                                         function . For t = T - 1, . . . , 1 in the backward iteration one
+                                                                         loops through each state trajectory obtained from the last forward
+                                                                         iteration. Starting from the state at the end of stage t - 1, for
+                                                                         each realization of stochastic variables one computes the optimal
+                                                                         operation for stage t by solving (5). From the sensitivities of the
+                                                                         objective function to the initial state values, found as dual values
+                                                                         from (5b) and (5e), new Benders cuts of type (5g) at the end of
+                                                                         stage t - 1 are obtained.
+
+Fig. 3. Feasibility cuts illustrated.
+
+target. Recall, that (5) is not explicitly informed about the water      B. Dynamic Feasibility Cuts
+to power conversion used in (6i). However, as feasibility cuts
+are added, this information is implicitly embedded.                         In principle, the feasibility check per EER defined in (6) can
+                                                                         be carried out for each solved instance of (5) in both the forward
+                      IV. SOLUTION STRATEGY                              and backward iterations of the SDDP algorithm. Feasibility cuts
+                                                                         of type (9) are then built dynamically for each stage and EER
+   A main iteration in the SDDP algorithm consists of a forward          and added to the set of cuts CaFt. For a given state and decision
+and a backward iteration as briefly described in Section IV-A.           stage, the following steps are carried out:
+Two different approaches for embedding feasibility cuts in
+SDDP are then described in Sections IV-B and IV-C.                          1. Solve (5) with existing feasibility cuts (9) in CaFt, a  A.
+                                                                            2. Check if the trial solutions paHtk and vat are feasible by
+A. SDDP
+                                                                               solving (6) for all EERs.
+   1) Forward Iteration: In the SDDP forward iteration a se-                3. If not, add a new feasibility cut of type (9) to CaFt for EERs
+quence of inflow scenarios s = 1, . . . , N S covering the period
+of analysis from t = 1, . . . , T are defined by randomly sampling             with infeasible trial solutions.
+residuals from the fitted three-parameter lognormal distribution            To limit the computational expense involved with solving (6),
+according to [39] and by use of (5b). Subsequently, the stage            it was found efficient checking hydropower feasibility only in
+decision problem (5) with hydropower EERs is solved for each             the forward SDDP iteration. That is, step 1 is carried out in both
+stage t along the simulated scenario s, and results are collected        the forward and backward SDDP iterations, while steps 2 and 3
+and state variables are updated for the next stage. The simulated        are only carried out in the forward iterations.
+state at the end of the stage is used as the initial state for the next
+stage. The forward simulation provides an updated set of state           C. Static Feasibility Cuts
+trajectories. Moreover, the forward simulation is used to obtain
+a lower bound J- in (10) representing the first stage cost plus          The detailed hydropower problem in (6) depends on the SDDP
+the future expected cost seen from the first stage, and an upper
+bound J+ in (11) representing the average simulated cost.                state variables for the particular EER, but does not explicitly
+
+                                                                         depend on the SDDP strategies represented by Benders cuts in
+
+                                                                         (5g). Thus, it is possible to evaluate (6) prior to an SDDP run for a
+
+                                                                         selection of state variables. The following steps were conducted
+
+                                                                         to create feasibility cuts a priori.
+
+                                                                         1. Sample a large number of inflow scenarios Iat, for t =
+                                                                            1, . . . , T from (5b) and (5c).
+
+             J - = f1(x1, y1) + 1                                (10)    2. Represent va,t-1 as a set of points covering the interval
+
+                                                                             f[Veaasti,bVleavto].luFmorese[aVchat,vValuate]  of va,t-1, define a   range          of
+                                                                                                                             for the end of stage  t.
+             J+ = 1 NS                    T
+                     NS
+                                             ft(xst, yst)        (11)    3.  Sample hydropower       gveonluemraetisonvastpbaHetktwbeeetwn e[Venat[,PVHata,t  P   H   ]
+                                                                             and energy reservoir                                                             ].  at
+                            s=1 t=1
+
+Uncertainty around the upper bound can be used as a conver-              4. For each EER, check if the samples pHatk and vat are
+
+gence check [12]. One computes the standard deviation sd as                  feasible for the corresponding state variables va,t-1 and
+in (12) and checks if the lower bound (J-) lies in the interval
+                                                                             Iat by solving (6).
+. J +-1.96 sd ;J ++1.96 sd
+         NS            NS                                                5. If not, create a new cut c of type (9).
+
+                 1     NS              T                      2          6. Check if cut c is equal to existing cuts in CaFt. If not, add c
+             NS -                                                           to CaFt.
+sd2      =          1                     ft(xst, yst) - J +     (12)
+                                                                         A large number of feasibility cuts can be generated prior to the
+                       s=1 t=1
+                                                                         SDDP run with the above procedure. Since the solution of (6) is
+
+As discussed in the literature, e.g. in [24] and [45], this statistical  part of a two-stage decomposition process and does not depend
+convergence criterion has limitations, and for practical purposes
+                                                                         on the SDDP strategies, the feasibility cuts are tight. However,
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+388                                                                            IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 14, NO. 1, JANUARY 2023
+
+Fig. 4. Test system topology and mix of generation technologies (hydro, wind,  different numbers of discharge segments, in the range 1-7, to
+and thermal power).                                                            represent their production functions, as illustrated in Fig. 2.
+
+Fig. 5. Topologies for hydropower watercourses in areas 1-3. Upstream reser-      All tests were carried out on an Intel Core i7-9850H proces-
+voirs are to the left.                                                         sor with maximum frequency of 4.60 GHz and 64 GB RAM.
+                                                                               CPLEX version 12.10 was used to solve the LP problems, using
+as the share of equal cuts may be substantial, the equality check              the dual Simplex algorithm. Parallel processing of the SDDP
+in step 6 above serves an important role in limiting the size of               algorithm was not applied.
+CaFt.
+                                                                                  A scheduling horizon of 3 years was applied with weekly
+                V. COMPUTATIONAL EXPERIMENTS                                   decision stages. Each week was divided into 56 time steps each
+A. System and Case Description                                                 with a length of 3 hours. Ramping constraints on discharge were
+                                                                               considered only for the results presented in Section V-E. A total
+   An LTS model based on SDDP applied to the aggregated hy-                    of 200 inflow scenarios were re-sampled in each forward SDDP
+dropower description and with feasibility cuts was implemented                 iteration, and 12 discrete inflow white noise terms were sampled
+in Julia, using the JuMP package [46]. Computational tests                     at each stage in the backward SDDP iterations. Consequently,
+were carried out on a test system comprising 4 price areas, with               a total of 200 × 156 = 31200 decision problems of type (5) are
+a combination of generation technologies and grid topology                     solved in the forward iteration and 200 × 12 × 156 = 374400
+as indicated in Fig. 4. Approximately 70 % of the installed                    in the backward iteration. The stabilization of the lower bound
+generation capacity in the test system is from hydropower, the                 obtained from (10) indicates that further iterations of the SDDP
+rest is covered by a mix of wind and thermal power. A total of                 algorithm do not significantly improve the constructed policy
+20 thermal units with variable marginal costs are represented.                 and can be used as a practical convergence criterion [45]. A max-
+                                                                               imum number of 100 iterations was applied in the experiments,
+   Price areas 1­3 each comprise a hydropower watercourse,                     which turned out to be stricter than the statistical convergence
+as illustrated in Fig. 5, representing real hydropower systems                 criterion described in Section IV-A1.
+located in Norway. Reservoirs in Fig. 5 are shown as rectangles,
+where the color black indicates a reservoir with non-zero storage                 Four separate cases were considered:
+capacity, while white indicates reservoirs without storage capac-                 1. Reference (REF) using the SDDP formulation described
+ity, i.e., run-of-river plants. Black circles indicate hydropower
+plants. All reservoirs receive inflow. The 33 power stations have                    in Section IV-A, with weekly decision problems in (5),
+                                                                                     and without feasibility cuts.
+                                                                                  2. Dynamic Feasibility Cuts (DYN-FC) using the same
+                                                                                     SDDP formulation as in REF, but with dynamic construc-
+                                                                                     tion and addition of feasibility cuts (9) in the forward
+                                                                                     SDDP iterations, as described in Section IV-B.
+                                                                                  3. Static Feasibility Cuts (STAT-FC) using the same SDDP
+                                                                                     formulation as in REF, but with pre-computed feasibility
+                                                                                     cuts (9) as described in Section IV-C.
+                                                                                  4. Detailed Formulation (DET) using the same SDDP for-
+                                                                                     mulation as in REF, but with explicit inclusion of detailed
+                                                                                     the hydropower representation (6) in the decision problem
+                                                                                     in (5). Problem (6) is coupled with (5) by treating EER
+                                                                                     decisions paHtk and vat as variables instead of parameters
+                                                                                     in (6i) and (6j), respectively.
+                                                                                  Note that (5e) was included in case REF, but excluded in
+                                                                               cases DYN-FC, STAT-FC and DET, for reasons discussed in
+                                                                               Section III-B.
+                                                                                  For case DYN-FC, a maximum of 200 new feasibility cuts
+                                                                               are built in each forward iteration for each stage. These cuts
+                                                                               will accumulate with the forward iterations. In case STAT-FC
+                                                                               we initially created 100000 cuts per stage according to the
+                                                                               description in Section IV-C. By removing equal cuts, the number
+                                                                               of feasibility cuts to be considered per stage of the SDDP run was
+                                                                               in the range of 500-1000. For all cases, Benders cuts of type (5g)
+                                                                               were constructed and added iteratively in the SDDP backward
+                                                                               iteration as described in IV-A, and accumulated without further
+                                                                               cut management.
+
+                                                                               B. Single Scenario
+
+                                                                                  To test the convergence properties of the model, it was run
+                                                                               for a pre-sampled single scenario, i.e., with deterministic inflow
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+HELSETH AND MO: HYDROPOWER AGGREGATION BY SPATIAL DECOMPOSITION--AN SDDP APPROACH           389
+
+Fig. 6. Convergence characteristics for a single scenario. Upper and lower Fig. 7. Convergence characteristics. Lower bounds for all cases and upper
+
+bounds for cases DYN-FC, STAT-FC and DET.                           bound for case DYN-FC.
+
+in both the forward and backward iterations of the SDDP al-                                                   TABLE I
+gorithm. Fig. 6 shows how the cost bounds converge for cases                                  COMPUTATION TIMES, IN SECONDS
+DYN-FC, STAT-FC and DET. The three cases converge to a
+cost gap of 0.001 k within 65 (DET), 67 (STAT-FC) and 109           DYN-FC and STAT-FC converge to approximately the same
+(DYN-FC) iterations. Case REF converges in 53 iterations to a       lower cost bound, which is 5.9 % higher than the REF bound.
+cost that is approximately 5% lower than for the other cases,       Clearly, the feasibility cuts have constrained the operation of
+and is therefore not shown in this figure. The DET and DYN-FC       the hydropower EERs, leading to a higher expected cost of
+cases converge at the same objective value, while STAT-FC           operating the system over the scheduling horizon. The lower
+converges at a value that is approximately 30 k lower. The          bound of case DET is approximately 110 k (or 0.045 %)
+lower objective value can be explained by the fact that not all     higher than that of DYN-FC and STAT-FC after 100 iterations.
+states can possibly be covered by the sampling in the cut creation  Comparing the DYN-FC lower bound in the deterministic case
+procedure applied in STAT-FC.                                       (Fig. 6) and stochastic (Fig. 7) shows that the convergence rate
+                                                                    is significantly improved in the latter case when up to 200 new
+   A single feasibility cut is built in each forward iteration for  feasibility cuts are constructed per forward iteration.
+each stage in DYN-FC, leading to a rather slow convergence
+process shown in Fig. 6. On the other DYN-FC is significantly          The computation times for all cases are shown in Table I,
+faster. The total computation times were 38 sec (DYN-FC),           measured as time spent per iteration for the first, middle and last
+213 sec (STAT-FC) and 1250 sec (DET). This demonstrates             iteration, as well as the total time. Since all cases accumulate
+that DYN-FC is efficient in creating feasibility cuts along a       Benders cuts of type (5g), an increase in computation time
+single scenario, while STAT-FC create these cuts without knowl-     per iteration was expected. The REF case does not consider
+edge about the hydropower generation and reservoir trajectory.      feasibility cuts and is therefore faster to solve than DYN-FC
+Explicit formulation of the detailed hydropower in case DET         and STAT-FC. Comparing DYN-FC and STAT-FC, the former
+is significantly slower than using feasibility cuts. This can be    is considerably faster in the first iteration, but gradually slows
+explained by the size of the LP problems solved. While the LP       down with iterations as the number of feasibility cuts grows. On
+problem of type (5) including feasibility cuts (9) for STAT-FC      the other hand, STAT-FC considers a fixed number of feasibility
+on average comprises 2.5 k variables and 1.8 k constraints, the     cuts and has a comparatively modest increase in computation
+DET LP problems where (5) and (6) are combined comprises            time from iteration 1 to 100. No direct comparison with a SDDP
+19 k variables and 12 k constraints.                                model for the detailed system without aggregation was made
+                                                                    in this work. However, the significant increase in computation
+C. Computational Performance                                        time for case DET, which represents the detailed hydropower
+                                                                    explicitly, demonstrates the computational efficiency of cases
+   The convergence characteristic of the algorithm is shown in
+Fig. 7, comparing the lower bounds for all cases for the first
+50 iterations. The upper bound for case DYN-FC is included to
+show how the gap between the upper and lower bound gradually
+decreases with iterations. Stable lower bounds were observed
+for all cases within the maximum number of iterations. Both
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+390                                                                  IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 14, NO. 1, JANUARY 2023
+
+Fig. 8. Duration curves for generation from EER in area 2.           Fig. 9. Weekly average power prices for area 3.
+
+DYN-FC and STAT-FC. It should be noted that there is consid-                                  TABLE II
+erable potential to further speed up the computation time by use     IMPACT OF RAMPING CONSTRAINTS ON DISCHARGE
+of cut management techniques (such as relaxation or declaration
+of lazy constraints), since only a few feasibility cuts are binding
+at the time.
+
+D. Simulation Results                                                Fig. 10. Duration curves for generation from EER in price area 3 considering
+                                                                     different levels of maximum ramping on discharge.
+   To compare the simulated results for the different cases, 2000
+inflow scenarios were sampled and operation along these were         inflow scenarios as used in Section V-D. The "activation" of (6e)
+simulated with the strategies and feasibility cuts obtained from     is explicitly seen in the evaluation of the detailed hydropower
+all cases. Since differences in simulation results between the       system, and communicated to the SDDP decision problem
+DYN-FC and STAT-FC cases are muted, only REF and STAT-FC             through feasibility cuts. Table II shows the expected simulated
+results are compared in the following.                               costs for the different levels of maximum allowed ramping on
+                                                                     discharge considered. The last line in Table II shows how the
+   Fig. 8 presents the duration curves for simulated EER gen-        expected cost of operating the system increases (in percentage)
+eration for area 2. It can be observed that the total amount of      with decreasing maximum ramping capacity on discharge.
+generation for the two cases are similar, which is reasonable
+since the energy inflow is the same in both cases. Furthermore,         Fig. 10 shows the duration curves for generation for the EER
+the maximum and minimum generation levels are less exploited         in price area 3 for different levels of maximum allowed ramping.
+in the constrained STAT-FC case. This can be explained by the        As ramping capability is gradually limited, generation close to
+tendency of case REF to overestimate EER generation capability,
+due to optimistic information about generation efficiency and
+stored energy.
+
+   Fig. 9 shows the weekly average power prices for area 3
+obtained from REF and STAT-FC, as the mean, 0 and 100
+percentiles. These prices were obtained as the dual values
+from (5f). The limited flexibility of hydropower in case STAT-FC
+contributes to increased price levels on average as well as higher
+price spikes.
+
+E. Ramping Constraints
+
+   Case STAT-FC was run for different levels of maximum
+allowed ramping on discharge, by setting h in (6e) equal to
+a certain percentage of the maximum discharge capacity for a
+set of relevant modules. For each ramping level, SDDP was
+run separately according to the setup defined in Section V-A,
+followed by a simulation considering the same 2000 sampled
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+HELSETH AND MO: HYDROPOWER AGGREGATION BY SPATIAL DECOMPOSITION--AN SDDP APPROACH  391
+
+the maximum and minimum boundaries becomes less frequent,                              Centre, Univ. of Auckland, New Zealand, Tech. Rep., 2013. [Online].
+and the duration curve takes a flatter profile. This illustrates how                   Available: http://www.epoc.org.nz/papers/EMBERPaperv32b.pdf
+the flexibility of the hydropower is limited with stricter ramping                [4] S. Jaehnert, O. Wolfgang, H. Farahmand, S. Völler, and D. Huertas-
+constraints.                                                                           Hernando, "Transmission expansion planning in northern Europe in 2030­
+                                                                                       Methodology and analyses," Energy Policy, vol. 61, pp. 125­139, 2013.
+                           VI. CONCLUSION                                         [5] R. M. Chabar, S. Granville, M. V. F. Pereira, and N. A. Iliadis, Optimization
+                                                                                       of Fuel Contract Management and Maintenance Scheduling for Thermal
+   This work considers an SDDP model representing the ag-                              Plants in Hydro-Based Power Systems, Ser. Energy, Natural Resources and
+gregated hydropower as a reference and presents a method                               Environmental Economics. Berlin, Heidelberg, Germany, Springer, 2010,
+for facilitating the interaction between aggregated and detailed                       ch. 13, pp. 201­219.
+hydropower by applying spatial decomposition principles. Fea-                     [6] T. N. Santos, A. L. Diniz, C. H. Saboia, R. N. Cabral, and L. F. Cerqueira,
+sibility cuts obtained by optimizing the detailed hydropower                           "Hourly pricing and day-ahead dispatch setting in Brazil: The DESSEM
+system are used to constrain the flexibility of the aggregated                         model," Electric Power Syst. Res., vol. 189, 2020, Art. no. 106709.
+hydropower system. The construction and use of feasibility cuts                   [7] J. Kong, H. I. Skjelbred, and O. B. Fosso, "An overview on formulations
+fits well into the SDDP algorithm and can even be computed                             and optimization methods for the unit-based short-term hydro scheduling
+prior to an SDDP run. The method was demonstrated on a                                 problem," Electric Power Syst. Res., vol. 178, 2020, Art. no. 106027.
+test system comprising three realistic and rather complex hy-                     [8] A. Brigatto, A. Street, and D. M. Valladão, "Assessing the cost of time-
+dropower watercourses.                                                                 inconsistent operation policies in hydrothermal power systems," IEEE
+                                                                                       Trans. Power Syst., vol. 32, no. 6, pp. 4541­4550, Nov. 2017.
+   The test results show that the inclusion of feasibility cuts                   [9] L. Bernardinelli and L. S. A. Martins, "Equilibrium approach to the single
+significantly increases computation time. However, the low di-                         solution of longer- and shorter-term hydro-thermal scheduling problems,"
+mensionality in terms of aggregated reservoir volumes and in-                          in Proc. IEEE 6th Int. Conf. Clean Elect. Power, 2017, pp. 471­478.
+flows is maintained, and SDDP convergence rates do not change                    [10] J. W. Labadie, "Optimal operation of multireservoir systems: State-of-the-
+notably. Computing feasibility cuts prior to an SDDP run proved                        art review," J. Water Resour. Plan. Manage., vol. 130, no. 2, pp. 93­111,
+to be faster than cut creation within SDDP. It was demonstrated                        2004.
+that implicit representation of detailed hydropower through                      [11] A. R. de Queiroz, "Stochastic hydro-thermal scheduling optimization: An
+feasibility cuts served to constrain the flexibility of the aggre-                     overview," Renewable Sustain. Energy Rev., vol. 62, pp. 382­395, 2016.
+gated hydropower system. Moreover, the tests demonstrated how                    [12] M. V. F. Pereira and L. M. V. G. Pinto, "Multi-stage stochastic optimization
+changes in the detailed system, exemplified by the addition of                         applied to energy planning," Math. Program., vol. 52, pp. 359­375, 1991.
+maximum discharge ramping constraints, are naturally captured                    [13] A. Gjelsvik, B. Mo, and A. Haugstad, Handbook of Power Systems I.
+by the proposed method.                                                                Long- and Medium-Term Operations Planning and Stochastic Modelling
+                                                                                       in Hydro-Dominated Power Systems Based on Stochastic Dual Dynamic
+   When evaluating the proposed method against the reference                           Programming. Berlin, Germany: Springer, 2010, pp. 33­55.
+case that does not consider feasibility cuts, the trade-off between              [14] E. Pereira-Bonvallet, S. Püschel-Løvengreen, M. Matus, and R. Moreno,
+increased precision in results versus increased computation time                       "Optimizing hydrothermal scheduling with non-convex irrigation con-
+is central. The increased result precision is clearly demonstrated                     straints," Energy Procedia, vol. 87, pp. 132­150, 2016.
+in the case studies, but one could argue that the EER applied in                 [15] M. Maceira et al., "Twenty years of application of stochastic dual dynamic
+the reference case could be further constrained by adjusting the                       programming in official and agent studies in Brazil - main features and
+EER parameters. On the other hand, the estimated increase in                           improvements on the NEWAVE model," in Proc. IEEE 20th Power System
+computation time when using feasibility cuts is not discouraging                       Comput. Conf., 2018, pp. 14­18.
+compared to an explicit formulation of the detailed hydropower                   [16] A. Philpott and V. de Matos, "Dynamic sampling algorithms for multi-
+system.                                                                                stage stochastic programs with risk aversion," Eur. J. Oper. Res., vol. 218,
+                                                                                       no. 2, pp. 470­483, 2012.
+   Promising avenues for further research involve testing on                     [17] A. Shapiro, W. Tekaya, M. P. Soares, and J. Paulo da Costa, "Worst-case-
+large-scale systems, improved management of feasibility cuts,                          Expectation approach to optimization under uncertainty," Operations Res.,
+inclusion of more hydropower details (such as head dependen-                           vol. 61, no. 6, pp. 1435­1449, 2013.
+cies), and improved factors for distribution of reservoir and                    [18] S. Rebennack, "Combining sampling-based and scenario-based nested
+inflow energy to the detailed system.                                                  benders decomposition methods: Application to stochastic dual dynamic
+                                                                                       programming," Math. Program., vol. 156, no. 1, pp. 343­389, 2016.
+                         ACKNOWLEDGMENT                                          [19] A. Street, A. Brigatto, and D. M. Valladão, "Co-optimization of energy
+                                                                                       and ancillary services for hydrothermal operation planning under a general
+   The authors would like to thank the anonymous reviewers for                         security criterion," IEEE Trans. Power Syst., vol. 32, no. 6, pp. 4914­4923,
+their insightful comments serving to improve this work.                                Nov. 2017.
+                                                                                 [20] J. Zou, S. Ahmed, and X. A. Sun, "Stochastic dual dynamic integer
+                                 REFERENCES                                            programming," Math. Program., vol. 175, no. 1­2, pp. 461­502, 2018.
+                                                                                 [21] A. Papavasiliou, Y. Mou, L. Cambier, and D. Scieur, "Application of
+ [1] J. I. Pérez-Díaz, M. Belsnes, and A. L. Diniz, "Optimization of hydropower        stochastic dual dynamic programming to the real-time dispatch of storage
+      operation," Comprehensive Renewable Energy, vol. 6, pp. 84­104, 2022.            under renewable supply uncertainty," IEEE Trans. Sustain. Energy, vol. 9,
+                                                                                       no. 2, pp. 547­558, Apr. 2018.
+ [2] A. Helseth and A. C. G. Melo, "Scheduling toolchains in hydro-dominated     [22] A. Helseth, M. Fodstad, and B. Mo, "Optimal hydropower maintenance
+      systems," SINTEF Energy Res., Trondheim, Norway, Tech. Rep. 000757,              scheduling in liberalized markets," IEEE Trans. Power Syst., vol. 33, no. 6,
+      2020.                                                                            pp. 6989­6998, Nov. 2018.
+                                                                                 [23] K. S. Gjerden, A. Helseth, B. Mo, and G. Warland, "Hydrothermal schedul-
+ [3] Z. G. A. Philpott, "Models for estimating the performance of electricity          ing in Norway using stochastic dual dynamic programming: A large-scale
+      markets with hydro-electric reservoir storage," Electric Power Optim.            case study," in Proc. IEEE Eindhoven PowerTech, 2015, pp. 1­6.
+                                                                                 [24] T. Homem-de-Mello, V. L. de Matos, and E. C. Finardi, "Sampling
+                                                                                       strategies and stopping criteria for stochastic dual dynamic programming:
+                                                                                       A case study in long-term hydrothermal scheduling," Energy Syst., vol. 2,
+                                                                                       pp. 1­31, 2011.
+                                                                                 [25] V. L. de Matos and E. C. Finardi, "A computational study of a stochastic
+                                                                                       optimization model for long term hydrothermal scheduling," Int. J. Elect.
+                                                                                       Power Energy Syst., vol. 43, no. 1, pp. 1443­1452, 2012.
+                                                                                 [26] N. V. Arvanitidis and J. Rosing, "Composite representation of a multireser-
+                                                                                       voir hydroelectric power system," IEEE Trans. Power App. Syst., vol. 89,
+                                                                                       no. 2, pp. 319­326, Feb. 1970.
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+392                                                                               IEEE TRANSACTIONS ON SUSTAINABLE ENERGY, VOL. 14, NO. 1, JANUARY 2023
+
+[27] M. V. F. Pereira and L. M. V. G. Pinto, "Stochastic optimization of a        [41] A. Helseth, S. Jaehnert, and A. L. Diniz, "Convex relaxations of the short-
+      multireservoir hydroelectric system: A decomposition approach," Water             term hydrothermal scheduling problem," IEEE Trans. Power Syst., vol. 36,
+      Resour. Res., vol. 21, no. 6, pp. 779­792, 1985.                                  no. 4, pp. 3293­3304, Jul. 2021.
+
+[28] V. R. Sherkat, R. Campo, K. Moslehi, and E. O. Lo, "Stochastic long-         [42] V. Guigues and C. Sagastizábal, "The value of rolling-horizon policies for
+      term hydrothermal optimization for a multireservoir system," IEEE Trans.          risk-averse hydro-thermal planning," Eur. J. Oper. Res., vol. 217, no. 1,
+      Power App. Syst., vol. 104, no. 8, pp. 2040­2050, Aug. 1985.                      pp. 129­140, 2012.
+
+[29] J. L. Brandao, "Performance of the equivalent reservoir modelling tech-      [43] A. Diniz and M. E. P. Maceira, "A four-dimensional model of hydro
+      nique for multi-reservoir hydropower systems," Water Resour. Manage.,             generation for the short-term hydrothermal dispatch problem considering
+      vol. 24, pp. 3101­3114, 2010.                                                     head and spillage effects," IEEE Trans. Power Syst., vol. 23, no. 3,
+                                                                                        pp. 1298­1308, Aug. 2008.
+[30] O. J. Botnen, A. Johannesen, A. Haugstad, S. Kroken, and O. Frøystein,
+      "Modelling of hydropower scheduling in a national/international context,"   [44] G. Infanger and D. P. Morton, "Cut sharing for multistage stochastic linear
+      in Proc. 2nd Int. Conf. Hydropower, E. Brock and D. Lysne, Eds. Balkema,          programs with interstage dependency," Math. Program., vol. 75, no. 2,
+      Rotterdam: Lillehammer, 1992, pp. 575­584.                                        pp. 241­256, 1996.
+
+[31] O. Wolfgang, A. Haugstad, B. Mo, A. Gjelsvik, I. Wangensteen, and            [45] A. Shapiro, "Analysis of stochastic dual dynamic programming method,"
+      G. Doorman, "Hydro reservoir handling in Norway before and after                  Eur. J. Oper. Res., vol. 209, no. 1, pp. 63­72, 2011.
+      deregulation," Energy, vol. 34, no. 10, pp. 1642­1651, 2009.
+                                                                                  [46] I. Dunning, J. Huchette, and M. Lubin, "JuMP: A modeling language for
+[32] M. E. P. Maceira, V. S. Duarte, D. D. J. Penna, and M. P. Tcheou, "An              mathematical optimization," SIAM Rev., vol. 59, no. 2, pp. 295­320, 2017.
+      approach to consider hydraulic coupled systems in the construction of
+      equivalent reservoir model in hydrothermal operation planning," in Proc.    Arild Helseth (Senior Member, IEEE) received the M.Sc. and Ph.D. degrees
+      17th Power Syst. Comput. Conf., 2011, pp. 22­26.                            in electrical power engineering from the Norwegian University of Science and
+                                                                                  Technology, Trondheim, Norway, in 2003 and 2008, respectively. He has been
+[33] V. L. de Matos, E. C. Finardi, and E. L. da Silva, "Comparison between the   a Senior Research Scientist with SINTEF Energy Research, where he has been
+      energy equivalent reservoir per subsystem and per cascade in the long-term  employed since 2008. His experience is within mathematical modeling and
+      operational planning in Brazil," in Proc. EngOpt, 2008.                     optimization algorithms applied to electricty markets and power systems, par-
+                                                                                  ticularly within the field of generation scheduling in hydro-dominated systems.
+[34] M. Löschenbrand and M. Korpås, "Hydro power reservoir aggregation via
+      genetic algorithms," Energies, vol. 10, no. 12, 2017, Art. no. 2165.        Birger Mo received the M.Sc. and Ph.D. degrees in engineering cybernetics
+                                                                                  from the Norwegian Institute of Technology, in 1986 and 1991, respectively. He
+[35] E. Shayesteh, M. Amelin, and L. Söder, "Multi-station equivalents for        has been a Chief Scientist with SINTEF Energy Research, where he has been
+      short-term hydropower scheduling," IEEE Trans. Power Syst., vol. 31,        employed since 1986. His main research interests include short-term forecasting,
+      no. 6, pp. 4616­4625, Nov. 2016.                                            production planning, and risk management.
+
+[36] E. Blom, L. Söder, and D. Risberg, "Performance of multi-scenario
+      equivalent hydropower models," Electric Power Syst. Res., vol. 187, 2020,
+      Art. no. 106486.
+
+[37] V. Guigues, "SDDP for some interstage dependent risk-averse problems
+      and application to hydro-thermal planning," Comput. Optim. Appl., vol. 57,
+      pp. 167­203, 2014.
+
+[38] A. L. Diniz, M. E. P. Maceira, C. L. V. Vasconcellos, and D. D. J. Penna,
+      "A combined SDDP/Benders decomposition approach with a risk-averse
+      surface concept for reservoir operation in long-term power generation
+      planning," Ann. Operations Res., vol. 292, pp. 649­681, 2020.
+
+[39] M. E. P. Maceira and C. V. Bezerra, "Stochastic streamflow model for
+      hydroelectric systems," in Proc. 5th conf. Probabilistic Methods Appl. to
+      Power Syst., 1997.
+
+[40] J. R. Birge and F. Louveaux, Introduction to Stochastic Programming, 2nd
+      ed.Berlin, Germany: Springer, 2011.
+
+Authorized licensed use limited to: Norges Teknisk-Naturvitenskapelige Universitet. Downloaded on December 01,2026 at 13:04:11 UTC from IEEE Xplore. Restrictions apply.
+

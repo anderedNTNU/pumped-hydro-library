@@ -5,7 +5,7 @@ For how to search for papers, see [search-log.md](search-log.md). For papers gro
 
 <!-- GENERATED BELOW -->
 
-_207 sources. Regenerated 2026-11-29 by `literature/_tools/regenerate.sh`._
+_208 sources. Regenerated 2026-12-01 by `literature/_tools/regenerate.sh`._
 
 | Key | Year | Title | Methods | Review sections | Relevance | Peer-reviewed | Read by |
 |---|---|---|---|---|---|---|---|
@@ -90,6 +90,7 @@ _207 sources. Regenerated 2026-11-29 by `literature/_tools/regenerate.sh`._
 | [`helseth2020scheduling`](grey-literature/helseth2020scheduling/note.md) | 2020 | Scheduling Toolchains in Hydro-Dominated Systems: Evolution, Current Status and Future Challenges for Norway and Brazil | sddp-markov-chain, sdp, uncertainty-modelling, deterministic-lp-milp | modelling-phs-plants, electricity-markets, market-participation | medium | false |  |
 | [`helseth2022hydropower`](papers/helseth2022hydropower/note.md) | 2022 | Hydropower Scheduling with State-Dependent Discharge Constraints: An SDDP Approach | sddp-time-series, hydro-production-function, uncertainty-modelling | modelling-phs-plants | medium | true |  |
 | [`helseth2023hydropower`](papers/helseth2023hydropower/note.md) | 2023 | Hydropower Scheduling Toolchains: Comparing Experiences in Brazil, Norway, and USA and Implications for Synergistic Research | sddp-time-series, sdp, heuristics-simulation | modelling-phs-plants, electricity-markets, research-gap | medium | true |  |
+| [`helseth2023hydropowera`](papers/helseth2023hydropowera/note.md) | 2023 | Hydropower Aggregation by Spatial Decomposition - An SDDP Approach | sddp-time-series, benders-decomposition, hydro-production-function | modelling-phs-plants | medium | true |  |
 | [`helseth2024approximating`](papers/helseth2024approximating/note.md) | 2024 | Approximating hydropower systems by feasibility spaces in stochastic dual dynamic programming | sddp-time-series, benders-decomposition, uncertainty-modelling | modelling-phs-plants | background | true |  |
 | [`helseth2025`](grey-literature/helseth2025/note.md) | 2025 | The ReSDDP Model – Principles and Algorithm | sddp-time-series, benders-decomposition, two-stage-stochastic, uncertainty-modelling, hydro-production-function | modelling-phs-plants, research-gap | medium | false |  |
 | [`helseth2026considering`](papers/helseth2026considering/note.md) | 2026 | Considering short-term variability in long-term hydropower scheduling by multi-stage Benders decomposition and residual demand functions | sddp-time-series, benders-decomposition, uncertainty-modelling | price-volatility, modelling-phs-plants | medium | true |  |
