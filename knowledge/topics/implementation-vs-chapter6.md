@@ -99,3 +99,9 @@ The full review is in `drafts/review-2026-12-01/REVIEW.md`. Facts from the saved
 - **End target:** the penalty is about 1,850 EUR per MWh of generation; the runs end on the target (991.2 Mm3). Without the target (Case A2) the reservoir is empty after week 260.
 - **Prices:** no negative and no zero hours in the base data; mean 55.5 EUR/MWh.
 - **Long-run shares of the three states** with the given transition matrix: 31.25, 37.5 and 31.25 %, so the expected price and inflow equal the base profile.
+
+**What the zip holds of results (inventory 2026-12-01).** Read from the notebooks' saved output and the result folders; "no saved output" means the zip has neither output cells nor a result folder, not that the notebook was never run on another machine.
+- **Complete:** training of the reference model, Case A (2), Case A2 (2) and Case B (6, with three runs for 0 MW); the paired policy simulation of Case A (100 paths); the paired water-value analysis of Case A; the water-value comparison of Case A2; the comparison of Case B (100 paths); the deterministic year models; the deterministic SDDP models; the weekly model; data processing and state generation.
+- **Started, not finished:** the water-value analysis of Case B (65 of 260 weeks, status "running"); a Case A simulation with 1000 paths (0 completed).
+- **No saved output:** the evaluation of the reference model on its own chain (`Evaluation/SameData`, two notebooks); **the test on 2016-2020 data and the perfect-information benchmark** (`Evaluation/DiffData/markov_sddp4_test.ipynb`; its input files exist); `cut_generation_analysis.ipynb`; `Models/MarkovSDDP` (the reference model without the end target); the comparison of 2011-2015 with 2016-2020 prices and inflow.
+- Chapter 8 describes the test on unseen data and the perfect-information benchmark, but the zip has no results for them.
