@@ -25,3 +25,4 @@ Asked for by Anders: SDDP (or its integer variant), hydropower or pumped hydro, 
 
 ## The group's main search (recorded 2026-12-01, from Anders)
 Most of the papers in the literature review were found by the group with Google Scholar and the NTNU University Library. The search strings, dates and hit counts were not logged. Not yet confirmed by the group: which search words were used, the inclusion criteria, and whether reference lists were followed systematically (backward snowballing).
+Anders, 2026-12-01: the description in section 5.1 of the report (search words such as pumped storage, hydropower scheduling, stochastic dual dynamic programming and reserve markets; a study is included if it presents an optimisation model of hydropower or pumped storage and is relevant to one of the four dimensions of the review; reference lists used to find further studies) was accepted by him as what the group did. Markus and Karoline have not been asked.
