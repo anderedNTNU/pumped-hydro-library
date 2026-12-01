@@ -64,3 +64,6 @@ The headings are one level lower than in the group's text, because the report cl
 6. **Runs that stopped on the iteration limit** (the reference run; Case B with 100 to 250 MW) should be named where the results are presented.
 7. **"turbine" and "generating unit", "pump" and "pumping unit"** are both used; the rules ask for one term each.
 8. **The assumption "risk-neutral price taker"** is a problem assumption and may belong in the problem description.
+
+## Update 2026-12-01: the unit set removed again
+Anders asked whether the set U = {G, P} is worth having. Nine pumped-storage papers were checked (`knowledge/topics/model-precedents.md`): none has such a set; they tell generation and pumping apart by separate symbols or superscripts. In Overleaf (thesis commit c88faed) the set and the index u are removed, the running factors are gamma_G and gamma_P, the unit limits and the running rule are written out as six inequalities (as in the code), P^{G,min} and P^{P,min} are listed separately, and one sentence says that the labels G and P refer to the generating unit and the pumping unit. Change A7 above (the unit set) is thereby reversed; `06_mathematical_model.tex` in this folder still shows the version with the set.

@@ -17,3 +17,5 @@ Conventions (IØT): indices and variables in lowercase, parameters in uppercase,
 ## Symbols
 | Symbol | Type | Meaning | Unit |
 |---|---|---|---|
+
+**Units (2026-12-01):** the generating unit and the pumping unit are told apart by the labels G and P on the symbol (p^G, p^P, P^{G,max}, gamma_G, gamma_P). There is no set of units and no unit index u. Reason: the pumped-storage papers in the library do it this way (`topics/model-precedents.md`), and the code writes the constraints out per unit.
