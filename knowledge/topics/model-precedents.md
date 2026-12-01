@@ -143,3 +143,19 @@ The full tables are in `sddp-model-comparison.md` (56 SDDP sources, eleven of th
 Which sources let the pump provide reserves, and under which machine type, is listed in `sddp-model-comparison.md` Section 9 (2026-11-15).
 
 New candidates for Section 7 (linear, used by others): a charge on electricity bought for pumping (`gjelsvik2010`, transmission charge on purchases and sales); pump capacity as a state variable chosen inside SDDP (`hole2025capacity` pp. 6–7) instead of re-solving for each capacity.
+
+## How pumped-storage papers index pump and turbine (read 2026-12-01, Claude with Anders)
+Question: is a set U = {G, P} for the generating unit and the pumping unit common? Notation sections read in `paper.txt` for nine papers.
+| Paper | Sets | How generation and pumping are told apart |
+|---|---|---|
+| `alic2023optimal` | plants h, with separate segment sets for turbine (d) and pump (e) | separate symbols |
+| `chazarra2016stochastic` | units g ("One hydropower plant can be made of several units") | separate symbols for the same unit |
+| `chazarra2018` | units | superscripts d (generation) and p (pumping), explained under "Superscripts" |
+| `naval2025optimization` | index i over the variable-speed pump-turbines | separately named variables for pumping and turbining |
+| `lohndorf2013` | reservoirs j | plus and minus for the j-th turbine and the j-th pump; charge c and discharge d |
+| `abgottspon2014` | none for units | u(t) generating, p(t) pumping |
+| `helseth2013` | pumps j when several pumps have a start-up cost | pump described separately from the generating units |
+| `schindler2024` | arcs of the reservoir network | generators and pumps as separate vectors over the arcs |
+| `braaten2016linear` | **decision set D = {q, p, s}** (generation, pumping, spill) | index d on the decision variable |
+
+Result: sets index real things (plants, reservoirs, machines, arcs). Generation and pumping are told apart by separate symbols or superscripts. Only Braaten et al. (2016) have a set over the type of decision, and theirs includes spill. A two-element set U = {G, P} is therefore not common. Not read for this: zhang2026unlocking, he2026crossseasonal, finnah2022integrated, papavasiliou2018application, helseth2017.
