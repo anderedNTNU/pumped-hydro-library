@@ -53,3 +53,6 @@ Literature review:
 - line 137: "This also comes with a computational burden." now follows two findings and has nothing to point to
 
 Theory (chapters 3 and 4): no typos or wrong statements found. The primal and dual problems, the EVPI signs, the Benders cut and the SDDP stage problem are consistent with each other after the removal of the multistage and SDP equations.
+
+## 2026-12-01, later (Anders: "Yes fix it")
+Corrected in Overleaf (thesis commit after 4d83584): every item under "Typos and grammar" for the background and the literature review, the stray full stop (item 5), British spelling in the background (15 words; "align=center" in the figure code is untouched), and the 17 citations that stood after the full stop. Not changed, because they are not typos: items 1 to 4 (empty chapter 1, the empty last heading, the five undefined sources, the sources typed by hand), items 6 to 11 (content), "Inspired from" in the figure caption, `\cite` in the market part, "8h - 10h", and "This also comes with a computational burden".
