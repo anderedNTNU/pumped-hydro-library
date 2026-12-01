@@ -22,3 +22,6 @@ _Agree on these, e.g.: does the title and abstract fit our scope? Is it peer-rev
 
 ## Selection applied on 2026-11-15
 Asked for by Anders: SDDP (or its integer variant), hydropower or pumped hydro, published after 2016, relevant to an owner's scheduling model. Only open-access copies from the publisher or an institutional repository were downloaded (Springer, Frontiers, IOP via the Norwegian research archive NVA, arXiv, Optimization Online, EPOC). Papers whose open copy could not be fetched are listed in `WANTED.md`.
+
+## The group's main search (recorded 2026-12-01, from Anders)
+Most of the papers in the literature review were found by the group with Google Scholar and the NTNU University Library. The search strings, dates and hit counts were not logged. Not yet confirmed by the group: which search words were used, the inclusion criteria, and whether reference lists were followed systematically (backward snowballing).
