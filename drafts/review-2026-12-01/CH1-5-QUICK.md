@@ -1,0 +1,55 @@
+# Quick read of chapters 1 to 5 before sending to the supervisor
+
+Asked for by Anders on 2026-12-01: only obvious errors, things that are presented wrongly, and typos. Read from Overleaf at thesis commit 4d83584: `01_introduction`, `02_background_version_3`, `03_theory` (chapters 3 and 4), `04_literature_review_new` (chapter 5). The text a reader sees was extracted (comments and comment blocks removed) and read in full; figures were not rendered. Line numbers are those of the source files. Nothing was changed.
+
+## Will be visible at once
+1. **Chapter 1 is empty.** Four headings (Motivation, Aim and Research Questions, Approach and Contributions, Report Structure) and no text.
+2. **Background, last heading has no text:** "Relevant Markets for Pumped Hydro Energy Storage" (line 774); everything under it is commented out.
+3. **Background, five undefined citations:** `bazdar2022`, `li2019caes`, `moulicastillo2019`, `nojavan2019`, `schaeffer2023` are not in references.bib.
+4. **Background, sources typed by hand:** "(Fosso et al., 1999)" (line 325; not in references.bib at all), "Gjelsvik et al. (2010)" (line 359; in the bib as `gjelsvik2010` but never cited with a command, so it will not be in the reference list), "(Helseth and Geber de Melo, 2020)" three times (lines 327, 355, 359; in the list only because the literature review cites it).
+5. **Literature review, stray full stop** (lines 173-174): the sentence ends "investigated by Helseth et al. 2016 . The authors", with a space before the full stop, because the full stop stands on the next line after a comment.
+
+## Content to look at
+6. **Literature review, last sentence of "Uncertainty"** (line 68, added in Overleaf on 2026-12-01): "As we want to try to capture the correlational between inflow and prices in our model, we have chosen to model both as stochastic variables." Typo ("correlational"), first person, and the claim should be checked against the model: the Markov states combine assumed price and inflow factors with a fixed transition matrix (see REVIEW.md), which is not the same as capturing an estimated correlation.
+7. **Background, inflow seasons** (line 305): "Inflow is typically at its highest during spring snowmelt and autumn rainfall, and lowest during summer and winter." No source; for Norwegian reservoirs the low-inflow season is the winter (unverified here).
+8. **Background, storage capacity** (line 285): "Based on [EERA, EASE], it can range from 10 to 100 GWh." It is not clear what "it" is.
+9. **Literature review, Abgottspon and Andersson (2013)** (line 171): "can significantly improve the total revenue"; the paper reports profit, about 20 % higher. Same kind of phrase as the supervisor's point 17. Also "significantly impact" for Alic et al. (line 127).
+10. **Naming of the report:** "this thesis" (theory, three times), "this project" and "this specialization project" (background), "this study" (literature review).
+11. **Literature review, modelling part** (line 150): "to investigate the long-term operation"; the model is called medium-term elsewhere (D-004).
+
+## Typos and grammar
+Background:
+- line 6: "typical operating pattern also plays an important roll when understand this concept" (patterns also play an important role when understanding)
+- line 20: "what literature classify", "tells us", "not always explicit addressed"
+- line 22: "before discharged"
+- line 29: "The article identify"
+- line 34: "there are no universally definition", "8h - 10h"
+- line 71: "when hydrogen don't need"; full stop both before and after the citation
+- line 83: "Their potential scalability" (its)
+- line 113: "PHS is characterized relatively high" (by is missing)
+- line 285: "Reservoir size and elevation head are determined by geographical facilities and limits"
+- line 290: "equipments"
+- line 307: "Although, pumping"
+- line 327: "figure \ref" (Figure)
+- line 359: "a more detailed model of the operator's assets are used"
+- line 386: "therfore"
+- line 392: "On the other side"
+- line 398: "mFRR) is the tertiary reserves"; full stop both before and after the citation
+- line 679: "several intraday actions" (auctions)
+- line 681: "a hourly"
+- line 772: "A similar reasoning yields for down regulation", "80MW"
+- American spellings: modeling (five places), characterized, decarbonized, optimization (two), maximize, emphasize, summarizes, Decentralized
+- 17 citations stand after the full stop; ten plain `\cite`
+- "Inspired from" in the caption of the scheduling figure (supervisor: "Adapted from")
+
+Literature review:
+- line 68: "correlational"
+- line 162: "The authors finds"
+- line 168: "states that future work should include including other potential revenue streams as"
+- line 174: "a modelling horizon of 2 year", "The results shows"
+- line 175: "also shows", "hydro power plants"
+- singular verbs after "et al." in the group's sentences (develops, solves, evaluates, uses, combines, investigates)
+- the market part uses `\cite`, so years print without parentheses
+- line 137: "This also comes with a computational burden." now follows two findings and has nothing to point to
+
+Theory (chapters 3 and 4): no typos or wrong statements found. The primal and dual problems, the EVPI signs, the Benders cut and the SDDP stage problem are consistent with each other after the removal of the multistage and SDP equations.
