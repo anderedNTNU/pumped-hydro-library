@@ -56,3 +56,17 @@ Theory (chapters 3 and 4): no typos or wrong statements found. The primal and du
 
 ## 2026-12-01, later (Anders: "Yes fix it")
 Corrected in Overleaf (thesis commit after 4d83584): every item under "Typos and grammar" for the background and the literature review, the stray full stop (item 5), British spelling in the background (15 words; "align=center" in the figure code is untouched), and the 17 citations that stood after the full stop. Not changed, because they are not typos: items 1 to 4 (empty chapter 1, the empty last heading, the five undefined sources, the sources typed by hand), items 6 to 11 (content), "Inspired from" in the figure caption, `\cite` in the market part, "8h - 10h", and "This also comes with a computational burden".
+
+## 2026-12-02: the downloaded zip against the git-connected project
+Anders supplied `ProjectReportPumpedHydro (1).zip` (downloaded 00:03) and asked whether everything up to and including the literature review is the same as in the git-connected Overleaf project (thesis commit 5d574bb). It is not: the zip is the group's separate Overleaf copy (Q-012), with its own references.bib.
+
+| File | Zip compared with the git-connected project |
+|---|---|
+| `03_theory.tex` | The same (one extra blank line), including the removed equations and the moved legend. |
+| `04_literature_review_new.tex` | Equal to our version before the typo commit 778c142: the 15 typo and grammar corrections and the stray full stop are missing. |
+| `02_background_version_3.tex` | Equal to our version before the key and typo commits (28ba09d, 778c142), except that its figure caption says "Adapted from" where ours says "Inspired from". |
+| `01_introduction.tex` | Same four empty headings; the labels and comments of our file are missing. |
+| `main.tex` | Imports `06_mathematical_model_new` and `07_method_new`, files that exist only in the zip. |
+| `references.bib` | A different file: 146 entries against 157, short keys (ak2019, alic2023, albertus2020, ...), 13 keys entered twice or three times (abgottspon2014, decaix2021, dowson2020, elgersma2026, entsoe2019psh, gjelsvik1999, helseth2013, helseth2016, lohndorf2023, ote2025mtu, pereira1991, philpott2012, shapiro2011). |
+
+Consequence in the zip project: ten citations are undefined, because the chapter texts use the Zotero keys and the zip's bib does not have them: `benders1962` (theory) and `abgottspon2013stochastic`, `baslis2011midterm`, `chazarra2016stochastic`, `helseth2023hydropowera`, `naval2025optimization`, `sauhats2016optimal`, `wohlin2014guidelines`, `zhang2026unlocking`, `zisos2023mixing` (literature review). In the git-connected project all keys of chapters 1 to 5 resolve.
