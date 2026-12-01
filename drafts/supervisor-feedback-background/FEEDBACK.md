@@ -34,3 +34,6 @@ Pasted into the session by Anders on 2026-12-01. He thinks it was given before N
 - No URLs in the running text, no undefined cross-references; the label `sec:Scheduling_Hierarchy` that the literature review refers to is present.
 
 Nothing was changed in the chapter.
+
+## 2026-12-01, later (Anders: "Ja, rett nøklene")
+The ten short keys are replaced by the Zotero keys in the chapter in Overleaf (22 places, also in commented text; only the keys inside the citation commands were changed). Still undefined, because the sources are not in Zotero: bazdar2022, li2019caes, moulicastillo2019, nojavan2019, schaeffer2023. The links the group left as comments next to them: Nojavan, IET GTD 10.1049/iet-gtd.2018.7022; Mouli-Castillo, Nature Energy s41560-018-0311-0; Bazdar, ScienceDirect S1364032122005901; Li, IET GTD 10.1049/iet-gtd.2018.7081. For schaeffer2023 there is no link in the file.
