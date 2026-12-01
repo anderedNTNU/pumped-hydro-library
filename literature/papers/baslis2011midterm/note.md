@@ -1,6 +1,5 @@
 ---
 bibkey: baslis2011midterm
-bibkey_provisional: true
 title: "Mid-Term Stochastic Scheduling of a Price-Maker Hydro Producer With Pumped Storage"
 authors: "Costas G. Baslis, Anastasios G. Bakirtzis"
 year: 2011
