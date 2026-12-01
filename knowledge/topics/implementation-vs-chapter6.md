@@ -88,3 +88,14 @@ Sources: the group's notes from the meetings of 2026-10-29 and 2026-11-18 (`supe
 7. Meeting 18.11: explain the choice of the number of iterations as a story. Not written; four Case B runs and the reference run stopped on the iteration limit.
 8. "program" (chapters 3 and 6) against "programme" (two places in the literature review, written on 2026-11-30).
 9. "hour" and "period", "turbine" and "generating unit" are both used in chapter 6.
+
+## 8. Review of chapters 6 to 10 against the literature (2026-12-01)
+The full review is in `drafts/review-2026-12-01/REVIEW.md`. Facts from the saved results that later sessions should not have to recompute:
+- **End storage differs between configurations.** After week 104 the mean storage is 897 Mm3 without a pump and 1185 Mm3 with the 163 MW pump (287 Mm3 more, 95 % interval 271 to 304; Case A, 100 paths). Case B: 900, 1165, 1177, 1185, 1173, 1161 Mm3 for 0 to 250 MW. The reported profit of weeks 1 to 104 leaves this water out. 287 Mm3 is about 155 GWh.
+- **Case B increments** in 104-week profit per 50 MW: 3.8, 9.3, 6.3, 5.5, 4.8 M EUR. Increments in the upper bounds: 29.3, 21.8, 15.5, 13.2, 11.4 M EUR.
+- **No spillage** in any of the 600 Case B evaluation paths or the 200 Case A paths.
+- **Hours (last training path, weeks 1 to 104, 163 MW pump):** generating 48 %, pumping 46 %, both 0.1 %, idle 5.5 %; between 0 and 80 MW 0.1 to 0.2 %; at exactly 80 MW 9 % (generation) and 4 % (pumping).
+- **FCR-N:** sold in 56 % of the hours, always 20 MW, in half of them with only the pump running; 5 % of the income with a pump, 2 % without.
+- **End target:** the penalty is about 1,850 EUR per MWh of generation; the runs end on the target (991.2 Mm3). Without the target (Case A2) the reservoir is empty after week 260.
+- **Prices:** no negative and no zero hours in the base data; mean 55.5 EUR/MWh.
+- **Long-run shares of the three states** with the given transition matrix: 31.25, 37.5 and 31.25 %, so the expected price and inflow equal the base profile.
