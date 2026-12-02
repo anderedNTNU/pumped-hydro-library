@@ -14,6 +14,18 @@ Conventions (IØT): indices and variables in lowercase, parameters in uppercase,
 | water value | the expected marginal value of water stored at the end of a week, read as the slope of the binding cut for that week and Markov state (EUR/Mm³; per MWh by `eq:water_value_energy`); it depends on the end-of-week volume (`helseth2016` p. 941; `knowledge/topics/water-values-and-nested-benders.md`) | marginal cost of water; a single threshold price |
 | Markov-chain SDDP | our solution method: SDDP with one set of cuts per week and Markov state, where the state holds both price and inflow (`philpott2012`, `lohndorf2019`) | hybrid SDP/SDDP (the ProdRisk method, with only the price in the chain; `knowledge/topics/markov-states-method.md` §6) |
 
+**Terms settled on 2026-12-02 (Anders asked for consistent terms; applied to the whole report in thesis commits 0254f34 and f5c0c8b):**
+- **state** (Markov state; high, medium and low state): the weekly price and inflow state. Not *scenario*, which is kept for scenario trees in the theory and for training data in general.
+- **pump rating**: the installed size of the pump in MW. This replaces *charging capacity* in the row above, which the report no longer uses. Not *pump capacity*, *pump power*, *pumping power* or *pumping capacity* for the installed size. Chapter 6 (problem description) introduces it as "the rated pumping power, referred to as the pump rating". *Pumping capacity* is still used in the background and the literature review for the ability to pump at all.
+- **turbine rating**: the installed size of the turbine in MW (case study and results); *generating power* remains as the general characteristic in the problem description.
+- **reference policy**: the policy trained for the reference plant (163 MW pump, with the terminal target). Not *reference model* or *reference stochastic policy*. It still lacks a defining sentence in the case study.
+- **expected future profit**: the function Q of the model and method chapters. *Continuation value* and *continuation cuts* are declared once, in the method chapter, as other names for it and are used in the case study and the results.
+- **operating profit**: day-ahead sales and reserve payments minus pumping purchases. Not *market profit*. *Net profit* is used in the results and the appendix for operating profit minus the terminal shortfall penalty over the full horizon.
+- **AW, terminal target, shortfall penalty**: the terminal target is the storage level asked for in the last week, the shortfall penalty is its cost, and AW (artificial water) names the formulation with both.
+- **medium-term model**: the multi-week model of the model chapter (was *long-term model* there), in line with D-004.
+- **program** (not *programme*); **this project report** (not *this thesis*).
+- Not unified: pumped-storage hydropower, pumped storage, pumped hydro and pumped hydropower all occur in the background and the literature review; storage, reservoir volume and filling are used side by side in the case study and the results.
+
 ## Symbols
 | Symbol | Type | Meaning | Unit |
 |---|---|---|---|
