@@ -55,3 +55,6 @@ Anders approved `introduction-proposal.tex`. The text stands under the four exis
 
 ## 2026-12-02: the horizon figure in the case study redrawn
 Anders asked for a nicer figure with colours (fig:duge_horizon). The two periods are now coloured bars (blue for the 104 reported weeks, orange for the 156 extension weeks) with the five model years marked inside, and the three points in time below with coloured titles. Colours as in the SDDP figures of the theory chapter. The group's texts and the caption are unchanged. Not rendered locally (no TikZ).
+
+## 2026-12-02: grey header rows in all tables
+Anders asked for a grey top row in every table. Done in Overleaf for all 21 tables (32 header rows: background 1, literature review 2, model 16, method 2, case study 5, results 5, appendix 1). `main.tex` loads colortbl and defines `\headrow`, `\headtoprule` and `\headmidrule`; new tables get a grey header by starting the header row with `\headrow`, and booktabs tables by also using the two rules instead of `\toprule` and `\midrule` around the header. Tested locally: all 21 tables compile with the new rules, with a stand-in for `\rowcolor`, because colortbl is not installed on this machine. The colour itself has not been seen.
