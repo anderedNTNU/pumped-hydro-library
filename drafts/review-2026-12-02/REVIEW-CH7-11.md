@@ -49,3 +49,6 @@ Anders approved `ch5-pump-proposal.tex`; the seven sentence changes are in the t
 
 ## 2026-12-02: proposal for the introduction (not in Overleaf)
 `introduction-proposal.tex`, about 560 words in the four existing subsections. Sources read before writing: blakers2021 (abstract), twitchell_2023 (abstract), statkraft_hydropower (source.txt), helseth2016; the statements on the research context repeat the research gap paragraph. The research questions are Anders' wording of 2026-11-11 without the third. The preview of findings and the description of the case follow chapters 9 and 10 as written by the group and were not checked against result files. The outline needs seven chapter labels that do not exist yet.
+
+## 2026-12-02: the introduction is in Overleaf
+Anders approved `introduction-proposal.tex`. The text stands under the four existing headings of `01_introduction.tex`; the group's planning bullets in the comment blocks are kept. Seven chapter labels were added (sec:background, sec:theory, sec:phs_valuation, sec:literature_review, sec:problem_description, sec:model, sec:method); all 117 references in the imported files resolve. Item 6 of the list of improvements is done for the introduction; summary and preface remain.
