@@ -1,0 +1,36 @@
+# Review of everything after the model chapter (chapters 7 to 11 and the appendix)
+
+Asked for by Anders on 2026-12-02: do I agree with what is included, what would I change, remove or add, measured against the assessment criteria and what a project report should contain. Nothing was changed. Read from Overleaf at thesis commit 5ba45fd: `07_method`, `08_case_study`, `09_results_and_discussion`, `10_further_work`, `11_concluding_remarks`, `Appendices/appendix.tex`, with chapter 5 for the scope. The visible text was read in full; the figures were not rendered and the numbers were not checked against code or result files (the case is new: the Duge plant, NVE's 2030 prices, Jogla inflow).
+
+Yardstick: `guidelines/WRITING_RULES.md` and the slides behind it. The slide "Evalueringskriterier prosjekt- og masteroppgave" is an image and did not extract to text, so the criteria themselves are not in the library; what is used here is the written guidance on what each chapter must contain.
+
+## Overall
+The case study and the results are the strongest part of the report so far: the data are sourced and their preparation can be repeated, the implementation is verified against a direct solve, the policy is tested on a weather sequence it was not trained on and against perfect information, and the text is open about what the stopping rule does and does not show. The weaknesses are not in what is there but in what is missing around it.
+
+## Must be in place before delivery
+1. **Concluding remarks and further work are planning bullets, not text.** The guidance asks for one to two pages that answer the research questions one by one, and says future research matters more in the project report than in the master thesis.
+2. **The scope promised in chapter 5 is not what the case study does.** Chapter 5 promises combinations of pumping power, generating power and reservoir capacity, several markets, and the effect of price volatility and persistence. The case varies the pump rating only, has one reserve product, and has no run on volatility or persistence. D-003 narrowed the questions to the pump on 2026-11-11, but chapter 5 was not updated. Either rewrite chapter 5 (and the introduction) to the pump questions, or add a case.
+3. **The research questions are never restated or answered.** Neither the case study nor the results chapter mentions them. The guidance asks the computational study to open with the purpose and the questions.
+4. **No software, solver, hardware or run times.** The guidance asks for them in the introduction to the computational study, and for a technical study of solution time and quality.
+5. **Introduction, summary and preface are missing** (chapter 1 has headings only; the abstract is commented out).
+
+## What I would change
+6. **Value the water left at week 104.** The profit comparison stops at week 104, but the configurations end with different storage (Case A: 287 million m3 more with the pump; Case B: the first 50 MW step adds 265 million m3, the second 11). The text says so and gives an illustrative EUR 9.08 million for Case A, but Table "Case B gains" is not adjusted, and the ranking of the steps (3.83 against 9.30 million EUR) may be an effect of this. The model already has a consistent value for that water: the continuation function at week 104 from the cuts. Report profit plus discounted continuation value at the realised week-104 storage, or at least add week-104 storage as a column next to every profit.
+7. **Give the uncertainty of the estimated gains.** All gains are means over 100 paired paths with no standard error or confidence interval. The paired differences are already computed.
+8. **Test the pump comparison out of sample.** Only the reference policy is run on the 2016-2020 sequence. Cases A and B are evaluated on new paths from the same Markov model as in training. On the test sequence the reference policy ended week 104 with 394 million m3, against a mean of 1,185 on the Markov paths, so behaviour differs a lot outside the training model. One run per pump rating on the test sequence would show whether the gains survive.
+9. **Compare the findings with the literature.** The results chapter cites one source. The literature review reports gains from pumping of 2.35 % (Alic et al.) and 2.9-10.4 % (Ak et al.); Case A gives 20.43 on about 57.85 million EUR, roughly 35 %, before the extra stored water. A difference of that size must be discussed (reserve income, hourly spread in the 2030 prices, the known week, an unlimited lower reservoir, a very large reservoir).
+10. **State and discuss the strong assumptions behind the gain:** the lower reservoir never limits pumping or generation; the pump can deliver FCR-N in both directions; the 80 MW reference power and the 20 MW reserve limit are "model settings" without a source; the turbine is 205 MW where NVE lists 200; the 163 MW pump has no source.
+11. **Explain why the tolerances differ** (2,000, 200,000 and 10,000 EUR) and why Case B trains its own 0 MW policy. Report the absolute profits of Case A in a table, as for Case B.
+12. **Give water values in EUR/MWh as well.** The method chapter defines the conversion, but the results use EUR per million m3, which cannot be compared with prices. 40,514 EUR per million m3 is about 75 EUR/MWh.
+13. **Method chapter:** it starts directly with the subproblem. The guidance asks for a motivation of the method choice with references, and an overview before the details. The procedure for evaluating a policy (paired paths, matching test weeks to states, the perfect-information benchmarks) is method and now sits in the case study.
+14. **One name per thing.** "state" and "scenario" are both used for high, medium and low; "AW", "soft terminal target" and "shortfall penalty" for the same device; "reference policy", "reference model with AW" and "reference stochastic policy"; "pump rating" and "pump capacity"; "operating profit" and "net profit".
+
+## What I would remove or shorten
+15. **Excess precision:** 1,002.366 and 991.182 million m3, 65.252347, 7.4935, 0.0247104, EUR 187,783,867.83.
+16. **The appendix reads as project history** ("an earlier version of the case study", file names with "legacy"). The finding is worth keeping, since the supervisor asked for good and bad cases, but present it as a test of training data that do not represent the test period.
+17. **The worked penalty example and the Jogla module codes** could go to an appendix; they are correct but take space in a chapter that is already long. Estimated length of the report is near the 80-page limit.
+
+## What I would add
+18. **A small run on volatility and persistence** if the third research question is kept: larger price multipliers for volatility, a heavier diagonal in the transition matrix for persistence. The states are prescribed, so this needs no new data.
+19. **The share of income from FCR-N** per configuration, and one sentence on what the perfect-information gap (EUR 12.87 million of 84.44, about 15 %) says about the quality of the policy.
+20. **Chapter introductions** for Method and for Results and Discussion, and tables in the same style as chapters 5 and 6 (these two chapters use `\hline`, the earlier ones booktabs).
