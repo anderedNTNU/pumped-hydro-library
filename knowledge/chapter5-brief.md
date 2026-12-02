@@ -6,13 +6,13 @@ The literature-review skill takes style from the reference theses and content fr
 1. The project report studies the operating value of a Norwegian pumped-storage hydropower plant with a medium-term scheduling model (D-004; "long-term" is reserved for the storage and for system models) with natural inflow, from the owner's perspective, as a price-taker in the day-ahead and reserve-capacity markets.
 2. Operation is optimised with a Markov-chain SDDP: weekly stages, joint price–inflow states from clustering, hourly decisions inside a week whose inputs are known once it starts, reserve activation excluded (confirm in ch. 6).
 3. The questions are what a conventional reservoir plant gains from adding a pump, and how the pumping (charging) capacity affects the value of a long-duration storage such as pumped storage.
-4. A related question is how the answer changes with the volatility and persistence of electricity prices.
+4. (Removed by D-007 on 2026-12-02: the question on volatility and persistence of electricity prices is dropped.)
 5. The contribution is a comparative understanding of these capacity interactions under uncertainty, positioned against the reviewed studies in Table 3.
 
 ## Research questions (Anders' wording, confirmed 2026-11-11; chapter 1 not yet written)
 1. How can a conventional reservoir hydropower plant gain from adding a pump?
 2. How does the charging capacity (the pumping power) affect the value of a long-duration energy storage such as pumped storage?
-3. How do these values change when the volatility and persistence of electricity prices change?
+3. (Dropped on 2026-12-02, D-007. It read: How do these values change when the volatility and persistence of electricity prices change?)
 
 What changed on 2026-11-11: the capacity question is now the pump (adding one, and its size), not pump, turbine and reservoir jointly; generating power and reservoir size are no longer research questions. The review refers to "the research questions" and does not quote them until chapter 1 fixes the wording.
 
