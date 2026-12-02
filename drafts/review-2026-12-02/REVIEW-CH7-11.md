@@ -37,3 +37,6 @@ The case study and the results are the strongest part of the report so far: the 
 
 ## 2026-12-02, after Anders' decision (D-007): research question 3 is dropped, no more runs
 Points that fall away: 18 (the run on volatility and persistence). Points that change from "do" to "state as a limitation and as further work": 8 (the pump comparison on the test sequence) and the calculation part of 6 (valuing the water left at week 104 with the continuation function). What remains of 6 needs no run: the week-104 storage of each configuration is already in the results and can stand as a column beside the profits in the Case B table. Point 2 becomes simpler: chapter 5 is narrowed to the pump and loses volatility and persistence. Point 7 (standard errors) needs no run if the 100 paired differences are saved; that has not been checked.
+
+## 2026-12-02: chapter 5 without research question 3 is in Overleaf
+Anders approved the proposal (`ch5-without-rq3-proposal.tex`): five deletions in the group's text, nothing else. Still in the chapter and not matched by the case study: combinations of pumping power, generating power and reservoir capacity (eight places), "must be included in the valuation" for the water left at the end of the horizon, and variable operating costs in the objective. Point 2 of the review is therefore only half closed.
