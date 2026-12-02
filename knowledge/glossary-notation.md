@@ -25,6 +25,7 @@ Conventions (IØT): indices and variables in lowercase, parameters in uppercase,
 - **medium-term model**: the multi-week model of the model chapter (was *long-term model* there), in line with D-004.
 - **program** (not *programme*); **this project report** (not *this thesis*).
 - Not unified: pumped-storage hydropower, pumped storage, pumped hydro and pumped hydropower all occur in the background and the literature review; storage, reservoir volume and filling are used side by side in the case study and the results.
+- **Run-in labels end with a colon** (Anders, 2026-12-02): a bold label that opens a paragraph is written `\textbf{Reservoir balance:}` or `\paragraph{Convexity:}`, not with a full stop or without punctuation. Applied to 19 labels in the theory, model and method chapters (thesis commit 19633ff). The bold headings that stand on their own line in the background (Discharge duration, Hydrogen and the others) have no colon.
 
 ## Symbols
 | Symbol | Type | Meaning | Unit |
