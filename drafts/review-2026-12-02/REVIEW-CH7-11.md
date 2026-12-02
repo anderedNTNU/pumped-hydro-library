@@ -52,3 +52,6 @@ Anders approved `ch5-pump-proposal.tex`; the seven sentence changes are in the t
 
 ## 2026-12-02: the introduction is in Overleaf
 Anders approved `introduction-proposal.tex`. The text stands under the four existing headings of `01_introduction.tex`; the group's planning bullets in the comment blocks are kept. Seven chapter labels were added (sec:background, sec:theory, sec:phs_valuation, sec:literature_review, sec:problem_description, sec:model, sec:method); all 117 references in the imported files resolve. Item 6 of the list of improvements is done for the introduction; summary and preface remain.
+
+## 2026-12-02: the horizon figure in the case study redrawn
+Anders asked for a nicer figure with colours (fig:duge_horizon). The two periods are now coloured bars (blue for the 104 reported weeks, orange for the 156 extension weeks) with the five model years marked inside, and the three points in time below with coloured titles. Colours as in the SDDP figures of the theory chapter. The group's texts and the caption are unchanged. Not rendered locally (no TikZ).
