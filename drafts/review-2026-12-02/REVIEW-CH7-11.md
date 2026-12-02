@@ -46,3 +46,6 @@ Anders approved the proposal (`ch5-without-rq3-proposal.tex`): five deletions in
 
 ## 2026-12-02: chapter 5 narrowed to the pump is in Overleaf
 Anders approved `ch5-pump-proposal.tex`; the seven sentence changes are in the thesis. Points 2 and 3 of the list of improvements (scope of chapter 5) are closed. The text is Claude's wording in those seven sentences and should be read by the group.
+
+## 2026-12-02: proposal for the introduction (not in Overleaf)
+`introduction-proposal.tex`, about 560 words in the four existing subsections. Sources read before writing: blakers2021 (abstract), twitchell_2023 (abstract), statkraft_hydropower (source.txt), helseth2016; the statements on the research context repeat the research gap paragraph. The research questions are Anders' wording of 2026-11-11 without the third. The preview of findings and the description of the case follow chapters 9 and 10 as written by the group and were not checked against result files. The outline needs seven chapter labels that do not exist yet.
