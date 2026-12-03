@@ -74,3 +74,10 @@ Format:
 **Alternatives considered:** only the plant limit per product (alternative 1; the simplest, same results, but the model can then not say that the pump regulates less than the turbine); limits per unit and product without a plant limit (alternative 2, Helseth's structure with a product index; changes the results, since the plant could then sell 40 MW of FCR-N, and needs new runs); requiring each unit to supply a symmetric commitment on its own (not chosen; it changes the results only if the policies use the split, which is not checked, Q-015).
 **Consequences:** done in Overleaf on 2026-12-03 (thesis commit 54be7e7). The code still has the unit limits summed over the products; with FCR-N as the only product this is the same. The assumption rests on `ph24_nordic_tsos_fcr_requirements_2025` Sec. 3.11 and `statnett2026c` Art. 7 no. 2 e; the second speaks against it for production and consumption, so the row says the approval cannot be taken for granted. The row is Claude's wording and must be reworked by the group. The reasoning is in `knowledge/topics/model-precedents.md`.
 **Source:** session with Anders 2026-12-02 and 2026-12-03.
+
+## D-010 — 2026-12-03 — Further Work stays before Concluding Remarks (reverses the order in D-008)
+**Decided:** The last chapters come in the order Results and Discussion, Further Work, Concluding Remarks, as Markus set it in Overleaf on 2026-12-03 (thesis commit f6dcece). The subsection "Use Beyond the Case Study" of D-008 stays as the last part of Further Work.
+**Why:** Anders on 2026-12-03, when told that Markus had moved the chapters back: "La det stå".
+**Alternatives considered:** moving Further Work after Concluding Remarks again, as in D-008 and in the IØT guidance (not chosen).
+**Consequences:** the outline sentence in the introduction is put back to this order (thesis commit d8cc8c4). The report now ends on the concluding remarks, so the widening of the hourglass comes in the second-to-last chapter.
+**Source:** session with Anders 2026-12-03.
