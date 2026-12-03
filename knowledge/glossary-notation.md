@@ -31,5 +31,8 @@ Conventions (IØT): indices and variables in lowercase, parameters in uppercase,
 ## Symbols
 | Symbol | Type | Meaning | Unit |
 |---|---|---|---|
+| C^{DA}_t, C^{DA}_{s,t,m} | parameter | Day-ahead price in period t; with week s and state m in the medium-term model. Written `C^{DA}`, the group's spelling in Overleaf from 2026-12-03 (before: `C^E_{\mathrm{DA},t}`); made the same in the parameter table, the objective and the starting bound of the method chapter in thesis commit bf252eb | EUR/MWh |
+
+**Indexed repeats are not listed twice (2026-12-03, Anders):** the additional-parameters table of the medium-term model does not repeat weekly parameters that only get a week or state index (the day-ahead price, the inflow, the two capacity prices and the incoming volume were removed in thesis commit bf252eb). The sentence "In week s and state m, the weekly inputs become ..." above the tables introduces the indexed symbols and must stay, since the method chapter uses them.
 
 **Units (2026-12-01):** the generating unit and the pumping unit are told apart by the labels G and P on the symbol (p^G, p^P, P^{G,max}, gamma_G, gamma_P). There is no set of units and no unit index u. Reason: the pumped-storage papers in the library do it this way (`topics/model-precedents.md`), and the code writes the constraints out per unit.
