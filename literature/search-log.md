@@ -26,3 +26,17 @@ Asked for by Anders: SDDP (or its integer variant), hydropower or pumped hydro, 
 ## The group's main search (recorded 2026-12-01, from Anders)
 Most of the papers in the literature review were found by the group with Google Scholar and the NTNU University Library. The search strings, dates and hit counts were not logged. Not yet confirmed by the group: which search words were used, the inclusion criteria, and whether reference lists were followed systematically (backward snowballing).
 Anders, 2026-12-01: the description in section 5.1 of the report (search words such as pumped storage, hydropower scheduling, stochastic dual dynamic programming and reserve markets; a study is included if it presents an optimisation model of hydropower or pumped storage and is relevant to one of the four dimensions of the review; reference lists used to find further studies) was accepted by him as what the group did. Markus and Karoline have not been asked.
+
+## Search on 2026-12-03: pumped storage with separate pump and turbine in reserve markets
+Asked for by Anders: studies that model a pumped-storage plant with a separate pump and turbine in reserve markets, any horizon, and whether a symmetric bid may take upward reserve from one machine and downward reserve from the other.
+
+| Date | Who | Database | Search string | Hits | Kept (bibkeys) |
+|---|---|---|---|---|---|
+| 2026-12-03 | Claude (Anders) | OpenAlex, title and abstract | hydraulic short circuit pumped storage | 85 (first 25 read by title) | none filed; see WANTED.md |
+| 2026-12-03 | Claude (Anders) | OpenAlex, title and abstract | ternary pumped storage reserve | 7 | none filed |
+| 2026-12-03 | Claude (Anders) | OpenAlex, title and abstract | pumped storage simultaneous pumping generating reserve | 13 | none filed |
+| 2026-12-03 | Claude (Anders) | OpenAlex, title and abstract | pumped storage frequency containment reserve bidding | 2 | none filed |
+| 2026-12-03 | Claude (Anders) | OpenAlex, title and abstract | pumped storage hydraulic short circuit market participation ancillary services | 2 | none filed |
+| 2026-12-03 | Claude (Anders) | OpenAlex, title and abstract | three more strings on symmetric primary reserve, secondary reserve in pumping mode, and balancing capacity bids with pump and turbine units | 0 to 1 each | none |
+
+Selection: a study was looked at if it optimises or simulates the market participation of a pumped-storage plant in which pumping and generating can happen at the same time (ternary sets, hydraulic short-circuit) or in which pumping units provide reserve. Control and fluid-dynamics studies were left out. Read in the text on the reserve formulation: Gerini et al. (2024), Jukic et al. (2024), Bahner et al. (2019), from open copies fetched in the session and not filed; `chazarra2017` and `chazarra2018` were already in the library. Abstract only: Kwon et al. (2021), Tadayon et al. (2024), Garcia Gonzalez et al. (2026), Mollaahmadi and Rahbarimagham (2026). The finding is in `knowledge/topics/model-precedents.md`.
