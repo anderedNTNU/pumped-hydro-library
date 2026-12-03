@@ -105,3 +105,5 @@ The full review is in `drafts/review-2026-12-01/REVIEW.md`. Facts from the saved
 - **Started, not finished:** the water-value analysis of Case B (65 of 260 weeks, status "running"); a Case A simulation with 1000 paths (0 completed).
 - **No saved output:** the evaluation of the reference model on its own chain (`Evaluation/SameData`, two notebooks); **the test on 2016-2020 data and the perfect-information benchmark** (`Evaluation/DiffData/markov_sddp4_test.ipynb`; its input files exist); `cut_generation_analysis.ipynb`; `Models/MarkovSDDP` (the reference model without the end target); the comparison of 2011-2015 with 2016-2020 prices and inflow.
 - Chapter 8 describes the test on unseen data and the perfect-information benchmark, but the zip has no results for them.
+
+**Unit reserve limits per product in the chapter (2026-12-03, D-009).** The model chapter now gives the unit reserve limits per unit and product, where the code has one limit per unit summed over the products (R_G_max_MW, R_P_max_MW). With FCR-N as the only product the two are the same. The running factors are unchanged, since the chapter defines the totals as the sums over the products.
