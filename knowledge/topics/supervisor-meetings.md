@@ -71,3 +71,14 @@ Notes the group took in meetings with the supervisor, supplied by Anders on 2026
 ### Open after this note
 - Complete recourse is not in the theory chapter. Birge and Louveaux (2011) define relatively complete recourse and complete recourse in Section 3.1 (around pp. 112-113; page to confirm); `helseth2016` p. 938 says the artificial water variable is needed for complete recourse.
 - The theory chapter uses t for the stage in its text and figures; D-005 says s. See Q-011.
+
+## Supervisor on the running factor (reported by Anders on 2026-12-03)
+
+### As Anders reported it
+- When the model assumes that the pump and the generator can operate anywhere between zero and maximum, it is a bad idea to put a restriction on the reserve market that really comes from a relaxation on the day-ahead side. The supervisor thinks the report should not have it.
+
+### Reading
+- This is about the running factor, gamma = max(P^min/R^max, 1) from helseth2016 eq. (13), which the model applies to each unit and direction. The model has no minimum power for scheduled operation; P^min only sets the slope of the reserve rule (the chapter calls it reference running power, 80 MW in the case, with no source).
+- Without the factor (gamma = 1) the constraints read reserve <= scheduled power, the plain spinning requirement of helseth2015cooptimizing eq. (4) and helseth2018optimal eq. (10d). Whether the supervisor means this, or no running requirement at all, is not known (Q-016).
+- All results in the report were computed with gamma = 4 (P_G_min_MW and P_P_min_MW 80, R 20 in duge.yaml). Setting the two minimum powers to 0 gives gamma = 1 without a code change, but every policy must then be retrained and every table and figure of the results redone. This conflicts with D-007 (no further runs).
+- Claude had advised on 2026-12-03, before this was reported, to keep the factor as the stricter linear variant. The consistency argument of the supervisor was not weighed in that advice.
