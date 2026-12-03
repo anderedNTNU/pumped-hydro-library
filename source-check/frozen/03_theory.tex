@@ -1,0 +1,833 @@
+% REVIEW (Claude 2026-11-08, brought up to date 2026-11-30). Suggestions only; the text is yours. Still open:
+% (a) The roadmap paragraph below says "this thesis"; the IOT rules say "the project report". (The sentence that promised operating value and a comparison of configurations was removed by the group on 2026-11-30.)
+% (b) lundgren2010 and bellman1957 are cited without pages, and neither book is in the library. The principle of optimality is in bellman1954theory p. 504, which is in references.bib.
+% (c) Since 2026-11-30 this file holds two numbered chapters, "Optimisation Theory" and "Pumped-Storage Operation and Valuation" (the group's restructuring in Overleaf). The second repeats text that is also in the background chapter.
+\section{Optimisation Theory}
+\label{sec:theory}
+
+This chapter presents the theoretical background for the optimisation methods used in this project report. First, deterministic and stochastic optimisation are introduced. This is followed by multistage decision-making, dynamic programming, stochastic dynamic programming, stochastic dual dynamic programming, and the representation of uncertainty through Markov states.
+
+\subsection{Introduction to Optimisation}
+\label{subsec:optimisation_intro}
+ 
+Optimisation uses mathematical models to find the best decision in a
+given situation \parencite{lundgren2010}. An optimisation model consists
+of:
+\begin{itemize}
+\item \emph{Decision variables}: the quantities that can be decided
+\item \emph{Parameters}: known input values
+\item An \emph{objective function}: a function of the decision variables
+  that is maximised or minimised
+\item \emph{Constraints}: restrictions on the decision variables
+\end{itemize}
+A solution that satisfies all constraints is called feasible. A feasible
+solution with the best objective value is called optimal
+\parencite{lundgren2010}.
+
+% DRAFT (Claude, 2026-11-27, Anders): proposal for the whole section "Deterministic and Stochastic
+% Optimisation" after the supervisor's feedback of 27 November. The group's sentences are kept; lines
+% marked NEW are added, lines marked CHANGED are reworded. To be reworked by the group.
+% Pages in birgeLouveaux2011 (2nd ed.) behind each part are kept as "% src:" comments, since the
+% in-text citations are removed as the supervisor asked.
+
+\subsection{Deterministic and Stochastic Optimisation}
+\label{subsec:theory_det_stoch}
+
+% NEW (supervisor: cite the textbooks once)
+The theory presented in this section is based on \textcite{lundgren2010} for linear programming and duality, \textcite{boydVandenberghe2004} for convexity, and \textcite{birgeLouveaux2011} for stochastic optimisation.
+
+\subsubsection{Deterministic Optimisation}
+\label{subsec:deterministic_optimisation}
+
+Deterministic optimisation is a mathematical approach in which all model parameters are represented by fixed, known values. The objective is to find the best possible solution by maximising or minimising an objective function, subject to a set of constraints. The model determines the optimal values of the decision variables for the specified parameters. Since uncertainty is not explicitly represented, the resulting solution is optimal for the assumed input values.
+
+\paragraph{Linear programming:}
+% CHANGED: "Lundgren et al. (2010) write an LP problem in ..." -> no in-text citation
+If the objective function and all constraints are linear, and all variables are continuous, the problem is a linear programming (LP) problem. An LP problem can be written in the following general form:
+\begin{equation}
+\begin{array}{@{}l@{\hspace{3.2em}}l@{\;\;}l@{\quad}l@{}}
+\min & \llap{$z={}$}{\displaystyle\sum_{j=1}^{n}}\, c_j x_j & & \\[4ex]
+\text{s.t.} & {\displaystyle\sum_{j=1}^{n}}\, a_{ij} x_j & \le b_i, & i = 1,\ldots,m\\[3ex]
+ & \multicolumn{1}{r@{\;\;}}{x_j} & \ge 0, & j = 1,\ldots,n
+\end{array}
+\label{eq:lp_general}
+\end{equation}
+Here, $x_j$ are the decision variables and $z$ is the value of the objective function. The parameter $c_j$ is the objective function coefficient for variable $x_j$, $a_{ij}$ is the constraint coefficient for variable $x_j$ in constraint $i$, and $b_i$ is the right-hand side of constraint $i$. The last line states that the variables cannot be negative. A maximisation problem can be written in the same form, since maximising $z$ is the same as minimising $-z$.
+
+% REMOVED (Anders 2026-11-27): "Since the feasible region is convex and the objective function is linear, every local optimum of an LP problem is also a global optimum." Now covered by the convexity paragraph, which defines "convex" first.
+
+% NEW (Anders 2026-11-27: a paragraph on convexity, since SDDP relies on it). Every statement is from boydVandenberghe2004; pages in the src comments.
+\paragraph{Convexity:}
+A set is convex when it contains every point on the straight line between any two of its own points. A function $f$ defined on a convex set is convex when its value at any point between $x$ and $y$ is no larger than the corresponding weighted average of $f(x)$ and $f(y)$. For all $x$ and $y$ in the set and all $\theta$ with $0\le\theta\le 1$,
+\begin{equation}
+f\bigl(\theta x+(1-\theta)y\bigr)\le\theta f(x)+(1-\theta)f(y).
+\label{eq:convex_function}
+\end{equation}
+A function $f$ is concave if $-f$ is convex. % src: boydVandenberghe2004 p. 23 (convex set), p. 67 (convex and concave function, eq. 3.1)
+An optimisation problem is convex if a convex objective function is minimised over a convex set, and every LP problem is a convex problem. % src: boydVandenberghe2004 p. 137; p. 2
+Two properties of convex problems are used later in this chapter. First, every local optimum of a convex problem is also a global optimum. % src: boydVandenberghe2004 p. 138 (Sec. 4.2.2)
+Second, the linear approximation of a convex function at one point, given by its value and slope there, never lies above the function, so it gives a bound that holds everywhere. % src: boydVandenberghe2004 p. 69 (eq. 3.2 and the text after it; stated there for differentiable functions)
+% MOVE TO THE SDDP SECTION (Anders 2026-11-27): the inequality f(y) >= f(x) + grad f(x)^T (y - x) (boydVandenberghe2004 p. 69) and "the maximum of a set of linear functions is a convex, piecewise linear function" (p. 80) belong where the cuts are introduced.
+
+\paragraph{Nonlinear and integer problems:}
+% CHANGED: shortened to what the thesis uses (supervisor: the NLP/MIP part can be cut down)
+Nonlinear programming (NLP) allows the objective function or constraints to be nonlinear. Such problems are not necessarily convex, and in a nonconvex problem a local optimum is not necessarily a global optimum. % src: boydVandenberghe2004 pp. 9--10 (nonconvex problems and local optimisation)
+Integer programming (IP) restricts decision variables to integer values, and problems containing both continuous and integer variables are referred to as mixed-integer programming (MIP). A set of integer points is not convex by the definition above, since the point halfway between two neighbouring integers is not an integer. Problems with integer variables are therefore not convex. % own argument from the definition, no source needed
+% MOVED (2026-11-28) to the SDDP section: SDDP requires convex stage problems (helseth2016 p. 938).
+
+\paragraph{Dual problem:}
+Every linear programming problem has an associated dual problem, constructed from the coefficients of the original, or primal, problem. Each constraint in the primal problem corresponds to a variable in the dual problem.
+% NEW: the dual written out
+For the LP problem in \eqref{eq:lp_general}, with one dual variable $v_i$ for each constraint $i$, the dual problem is
+\begin{equation}
+\begin{array}{@{}l@{\hspace{3.2em}}l@{\;\;}l@{\quad}l@{}}
+\max & \llap{$w={}$}{\displaystyle\sum_{i=1}^{m}}\, b_i v_i & & \\[4ex]
+\text{s.t.} & {\displaystyle\sum_{i=1}^{m}}\, a_{ij} v_i & \le c_j, & j = 1,\ldots,n\\[3ex]
+ & \multicolumn{1}{r@{\;\;}}{v_i} & \le 0, & i = 1,\ldots,m
+\end{array}
+\label{eq:lp_dual}
+\end{equation}
+% CHANGED: "These dual variables can be interpreted as shadow prices ..." made specific
+The dual variables can be interpreted as shadow prices. $v_i$ is the change in the optimal objective value $z$ when the right-hand side $b_i$ increases by one unit. If the primal or dual problem has a bounded optimal solution, the two problems must have the same objective value at optimum. This property is known as strong duality. % src: boydVandenberghe2004 pp. 224--227
+
+% MOVED (2026-11-28) to the Benders section: the dual variables of the linking constraints give the slope of the cut. The water value as the dual of the reservoir balance is in the background chapter.
+
+\subsubsection{Stochastic Optimisation}
+\label{subsec:stochastic_optimisation}
+
+In many decision problems, some parameters are not known when decisions must be made. Stochastic optimisation incorporates this uncertainty into the mathematical model by representing uncertain parameters as random variables with probability distributions. % src: birgeLouveaux2011 pp. 55--58
+
+In practice, uncertainty is often represented by a finite set of scenarios, where each scenario represents a possible realisation of the uncertain parameters that is associated with a probability. Rather than optimising for a single forecast, stochastic optimisation considers multiple possible outcomes. A common objective is to maximise expected profit, calculated as the probability-weighted average profit across scenarios. This is referred to as risk-neutral optimisation, since variability in outcomes is not explicitly penalised. % src: birgeLouveaux2011 p. 56; pp. 7--8, 66--67
+
+\subsubsection{Two-Stage Stochastic Optimisation}
+\label{subsec:two_stage_stochastic_optimisation}
+
+A two-stage stochastic optimisation problem with recourse consists of two stages of decision-making. First-stage decisions are made before the uncertain parameters are known. These are called \textit{here-and-now} decisions and must be the same across all scenarios. Once the uncertainty is realised, second-stage decisions can be made to adapt to the observed outcome. These are called recourse decisions and may differ between scenarios. % src: birgeLouveaux2011 pp. 57--59, 164
+First-stage decisions must account for the costs or benefits associated with subsequent decisions. The recourse function captures these consequences by expressing the expected optimal second-stage objective value for a given first-stage decision.
+
+% NEW (supervisor: the two-stage problem and the recourse function as expressions)
+Let $x$ denote the first-stage decisions, $y$ the second-stage decisions and $\xi$ the uncertain parameters. The two-stage stochastic linear program is
+\begin{equation}
+\begin{array}{@{}l@{\quad}l@{}}
+\min & c^{\top}x + \mathcal{Q}(x)\\[1ex]
+\text{s.t.} & Ax = b,\quad x \ge 0,
+\end{array}
+\label{eq:two_stage}
+\end{equation}
+where $c$, $A$ and $b$ are known first-stage data and $\mathcal{Q}(x)=\mathbb{E}_{\xi}\left[Q(x,\xi)\right]$ is the recourse function. For a given first-stage decision $x$ and realisation $\xi$, the second-stage value is
+\begin{equation}
+Q(x,\xi)=\min_{y}\left\{\,q(\xi)^{\top}y \;\middle|\; W(\xi)y = h(\xi)-T(\xi)x,\; y\ge 0\right\},
+\label{eq:second_stage}
+\end{equation}
+where $q(\xi)$, $W(\xi)$, $h(\xi)$ and $T(\xi)$ are second-stage data that become known with $\xi$. % src: birgeLouveaux2011 eqs. (4.1)-(4.4), pp. 59-60, written there with a fixed $W$
+% CHANGED: "The objective therefore combines ..." now refers to the expression
+The objective in \eqref{eq:two_stage} therefore combines the first-stage value with the expected second-stage value. A major computational challenge is evaluating the recourse function for different first-stage decisions. % src: birgeLouveaux2011 pp. 103--105
+
+% NEW (Claude, 2026-11-29, Anders): what fixed recourse is and what it gives. Draft.
+The matrix $W$ is called the recourse matrix. When it does not depend on $\xi$, the problem is said to have fixed recourse. % src: birgeLouveaux2011 p. 10 and p. 104
+The uncertainty then enters only through the objective coefficients $q(\xi)$, the right-hand side $h(\xi)$ and the matrix $T(\xi)$, while the constraint coefficients of the second-stage decisions are the same in all scenarios. % src: birgeLouveaux2011 pp. 59-60 and p. 104
+With fixed recourse and a finite number of scenarios, the set of first-stage decisions for which the second-stage problem has a feasible solution is closed and convex, and $\mathcal{Q}(x)$ is a piecewise linear and convex function of $x$. % src: birgeLouveaux2011 Theorem 5(a), p. 111; Theorem 2 and the sentence after it, p. 107
+% NEW (Claude, 2026-11-30, Anders): complete recourse, asked for in the meeting of 2026-11-18. Draft.
+A problem has complete recourse when the second-stage problem has a feasible solution for every first-stage decision and every outcome. Models are often built to have complete recourse, so that no outcome can leave the second stage without a feasible solution. % src: birgeLouveaux2011 Sec. 3.1d, p. 113
+% MOVED (2026-11-29) to the Benders section: concavity in a maximisation problem, and that convexity makes linear cuts possible.
+
+% CHANGED: wait-and-see and EVPI with expressions; link to the deterministic problem
+The \textit{wait-and-see} problem differs from the recourse problem by assuming that the uncertain parameters are known before any decisions are made. Each scenario can therefore be optimised separately, including its first-stage decisions. For each scenario, this is a deterministic problem of the type described in Section~\ref{subsec:deterministic_optimisation}. Let $z(x,\xi)=c^{\top}x+Q(x,\xi)$ denote the objective value of the first-stage decision $x$ in scenario $\xi$. The optimal values of the recourse problem (RP) and the wait-and-see problem (WS) are
+\begin{equation}
+\mathrm{RP}=\min_{x}\,\mathbb{E}_{\xi}\left[z(x,\xi)\right],
+\qquad
+\mathrm{WS}=\mathbb{E}_{\xi}\left[\min_{x}\, z(x,\xi)\right].
+\label{eq:rp_ws}
+\end{equation}
+Since the wait-and-see solution assumes perfect information about future outcomes, it provides an optimistic bound on the optimal expected objective value of the recourse problem. The difference between these two values is called the expected value of perfect information (EVPI),
+\begin{equation}
+\mathrm{EVPI}=\mathrm{RP}-\mathrm{WS},
+\label{eq:evpi}
+\end{equation}
+which measures the maximum expected benefit of knowing the uncertain parameters in advance. % src: birgeLouveaux2011 eqs. (1.1)-(1.4), pp. 163--165
+% NEW: sign for maximisation
+In a maximisation problem, the wait-and-see value is the larger of the two and $\mathrm{EVPI}=\mathrm{WS}-\mathrm{RP}$.
+
+\subsubsection{Multistage Stochastic Optimisation}
+\label{subsec:multistage_stochastic_optimisation}
+
+A multistage stochastic optimisation problem extends the two-stage framework to several stages. Information is revealed gradually between stages, and decisions at each stage are based on the information available at that time and the probability distributions of future uncertain outcomes. % src: birgeLouveaux2011 pp. 149--151
+Decisions in one stage may affect decisions in later stages.
+
+% REMOVED (Claude, 2026-12-01, Anders): the multistage recursion and the sentences that went with it (the previous decision as the state, earlier outcomes as part of the state, the end of the horizon). The link to dynamic programming is made in the dynamic programming section.
+
+A scenario describes one possible development of the uncertain parameters over the full planning horizon. The scenarios can be represented in a scenario tree, as illustrated in Figure~\ref{fig:MSSP}. Each node represents the information available at a particular stage, while the branches describe possible subsequent outcomes. Except for the root node, every node is connected to exactly one node in the preceding stage. % src: birgeLouveaux2011 pp. 22, 152
+The solution therefore consists of decisions that depend on the observed history, rather than one fixed sequence of decisions. % src: birgeLouveaux2011 pp. 21--22
+As the planning horizon grows, the number of possible scenario paths may increase rapidly, leading to substantial computational requirements. % src: birgeLouveaux2011 p. 152
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Images/MSSP.png}
+    \caption{Illustration of two-stage and multistage stochastic optimisation using scenario trees.}
+    \label{fig:MSSP}
+\end{figure}
+
+A decision stage is defined by the information available when decisions are made, whereas a time period represents an interval in the planning horizon. These two concepts do not necessarily coincide, since several time periods may be included within the same decision stage. % src: birgeLouveaux2011 pp. 58, 65
+
+\subsection{Dynamic Programming}
+\label{subsec:dynamic_programming}
+
+Dynamic programming (DP) is an optimisation method used to solve sequential decision problems by decomposing them into smaller, interconnected subproblems. The method is based on Bellman's principle of optimality, which states that the remaining decisions of an optimal policy must also be optimal for the state resulting from previous decisions. This allows the overall optimisation problem to be solved recursively rather than evaluating all possible decision sequences simultaneously \parencite{bellman1957}.
+
+A dynamic programming problem is typically divided into stages, where each stage is characterised by a system state and a set of feasible decisions. Decisions influence both the immediate objective value and the state of the system in subsequent stages. The relationship between current decisions and future consequences is represented through a value function, which describes the optimal objective value obtainable from a given state onwards. By using these functions, the optimisation problem can be solved recursively, starting from the final stage and proceeding backwards towards the initial stage \parencite[pp.~360--361, 370]{pereira1991}.
+
+% NEW (Claude, 2026-11-29, Anders): the recursion written out, with the discount factor and the terminal value. Draft.
+Let $z_s$ denote the state at the start of stage $s$ and $x_s$ the decision in that stage. The decision gives an immediate return $f_s(z_s,x_s)$ and leads to the state $z_{s+1}=g_s(z_s,x_s)$ at the start of the next stage. The value function $F_s(z_s)$ is the highest total return that can be obtained from stage $s$ to the last stage $N$ when stage $s$ starts in state $z_s$. For a maximisation problem it satisfies the recursion
+\begin{equation}
+F_s(z_s)=\max_{x_s}\Bigl\{f_s(z_s,x_s)+\beta\,F_{s+1}(z_{s+1})\Bigr\},\qquad s=N,\ldots,1,
+\label{eq:dp_recursion}
+\end{equation}
+where $\beta$ is a discount factor that weights the value of later stages against the return of the current stage. The recursion starts from a given terminal value function $F_{N+1}(z_{N+1})=\Phi(z_{N+1})$, which represents the value of the state after the last stage \parencite[pp.~95, 99]{labadie2004}. % src: labadie2004 eq. (1) p. 95 (discount factors, final term beyond the horizon), eqs. (11)-(12) p. 99 (recursion and its start). Labadie places the discount factor on the immediate return; here it is on the future value, as in chapter 6.
+
+% NEW (Claude, 2026-11-29, Anders): what a stage is here and in stochastic programming (supervisor). Draft.
+A stage in dynamic programming is a step in the sequence of decisions and normally corresponds to a time period \parencite[p.~99]{labadie2004}. In stochastic programming a stage is instead defined by the arrival of new information and can contain several time periods. A multistage stochastic problem can be written as a dynamic programming recursion in which the previous decision is the state and the expected value of later stages takes the place of the value function of the next stage \parencite[pp.~150--151]{birgeLouveaux2011}.
+
+% NEW (Claude, 2026-11-29, Anders): the figure explained in the text (supervisor). Draft.
+Figure~\ref{fig:dp_basic} presents how the value function is determined when the state is discretised. The state is divided into a finite number of grid points in every stage. The recursion starts in the last stage, where each grid point is evaluated with the given terminal value function. In every earlier stage, each grid point is evaluated by trying the states on the grid that can be reached at the end of the stage and keeping the alternative with the highest sum of immediate return and discounted future value. In the figure the decision is therefore represented by the state it leads to. The value function is known only at the grid points, and values between them are obtained by interpolation \parencite[pp.~360--361]{pereira1991}. % src: pereira1991 pp. 360-361 (state discretised into trial values, interpolation between them); labadie2004 p. 100 (storage levels divided into a finite number of levels)
+
+% Deterministic dynamic programming illustration. Requires in the preamble
+%   \usepackage{amsmath,amssymb}
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta,calc,backgrounds}
+\begin{figure}[H]
+\centering
+\definecolor{fwc}{RGB}{24,95,165}
+\definecolor{bwc}{RGB}{216,90,48}
+\definecolor{ubc}{RGB}{15,110,86}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  ftitle/.style={font=\fontsize{10}{12}\selectfont\bfseries},
+  fs/.style={font=\fontsize{9}{11}\selectfont},
+  ffs/.style={font=\fontsize{8}{9.6}\selectfont},
+  head/.style={font=\fontsize{9}{11}\selectfont\bfseries},
+  gp/.style={circle,inner sep=0pt,minimum size=2.6mm,draw=gray!55,fill=white,thick},
+  known/.style={gp,draw=gray!70,fill=gray!35},
+  done/.style={gp,draw=bwc,fill=bwc!55},
+  todo/.style={gp,draw=bwc,fill=bwc!10},
+  focus/.style={gp,minimum size=3.6mm,draw=bwc,fill=bwc,very thick},
+  stepc/.style={circle,draw,thick,inner sep=0pt,minimum size=4.2mm,font=\fontsize{7}{8.4}\selectfont\bfseries},
+  leg/.style={anchor=west,font=\fontsize{8}{9.6}\selectfont},
+]
+
+%================ (a) Backward recursion ================
+\node[ftitle] at (4.5,2.3) {(a) Backward recursion on a discretised state grid};
+\draw[-{Stealth[length=2mm]},bwc,thick] (8.2,1.85) -- (0.8,1.85);
+
+\node[head] at (1.2,0.85) {Stage 1};
+\node[head] at (3.4,0.85) {Stage 2};
+\node[head] at (5.6,0.85) {Stage 3};
+\node[head] at (7.8,0.85) {End};
+\node[stepc,draw=bwc,text=bwc] at (1.2,1.4) {3};
+\node[stepc,draw=bwc,text=bwc] at (3.4,1.4) {2};
+\node[stepc,draw=bwc,text=bwc] at (5.6,1.4) {1};
+
+\node[fs,anchor=east] at (0.75,0)    {$z^{\max}$};
+\node[fs,anchor=east] at (0.75,-3.2) {$z^{\min}$};
+\node[fs,rotate=90] at (-0.25,-1.6) {System state};
+
+\foreach \l/\y in {5/0,4/-0.8,3/-1.6,2/-2.4,1/-3.2}{
+  \node[gp]    (w1\l) at (1.2,\y) {};
+  \node[done]  (w2\l) at (3.4,\y) {};
+  \node[done]  (w3\l) at (5.6,\y) {};
+  \node[known] (we\l) at (7.8,\y) {};
+}
+
+\begin{pgfonlayer}{background}
+  \foreach \l in {1,2,3,4,5}{ \foreach \m in {1,2,3,4,5}{
+    \draw[gray!18] (w3\l) -- (we\m);
+    \draw[gray!45] (w2\l) -- (w3\m);
+  } }
+\end{pgfonlayer}
+\foreach \a/\b in {5/4,4/4,3/4,2/3,1/3}{
+  \draw[-{Stealth[length=2.2mm]},bwc,very thick] (w2\a) -- (w3\b);
+}
+
+\node[ffs,gray!70!black] at (7.8,-3.75) {Terminal value $F_{4}$};
+
+%================ (b) Value function on the grid ================
+\node[ftitle] at (12.6,2.3) {(b) Value function on the grid};
+\begin{scope}[shift={(10.0,-3.4)},yscale=1.35]
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (5.6,0);
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (0,3.4);
+  \node[fs,rotate=90] at (-0.4,1.7) {$F_{s}(z)$};
+  \draw[gray!70,densely dashed,thick,domain=0.2:5.2,samples=60] plot (\x,{3.0-2.8*exp(-0.8*\x)});
+  \draw[bwc,thick] (0.5,1.123) -- (1.5,2.157) -- (2.5,2.621) -- (3.5,2.830) -- (4.5,2.924);
+  \foreach \x/\y in {0.5/1.123,1.5/2.157,2.5/2.621,3.5/2.830,4.5/2.924}{
+    \draw[thick] (\x,0) -- (\x,0.08);
+    \node[done] at (\x,\y) {};
+  }
+  \node[ffs,below] at (0.5,-0.02) {$z^{\min}$};
+  \node[ffs,below] at (4.5,-0.02) {$z^{\max}$};
+
+  \node[done] at (2.75,1.0) {};
+  \node[leg] at (2.95,1.0) {Value at a grid point};
+  \draw[bwc,thick] (2.5,0.7) -- (3.0,0.7);
+  \node[leg] at (3.05,0.7) {Interpolation};
+  \draw[gray!70,densely dashed,thick] (2.5,0.4) -- (3.0,0.4);
+  \node[leg] at (3.05,0.4) {True value, unknown};
+\end{scope}
+\node[fs] at (12.8,-4.1) {System state $z$};
+
+%================ Bellman equation and steps ================
+\node[fs] at (7.6,-5.2) {$\displaystyle
+F_{s}(z) \;=\; \max_{z'} \Big\{ \underbrace{\text{return of stage } s \text{ from } z \text{ to } z'}_{\makebox[0pt]{\fontsize{7}{8.4}\selectfont immediate return}}
+\;+\; \beta \underbrace{F_{s+1}(z')}_{\makebox[0pt]{\fontsize{7}{8.4}\selectfont value of the following stages}} \Big\}$};
+
+\node[stepc,draw=bwc,text=bwc] at (0.3,-6.55) {1};
+\node[leg] at (0.6,-6.55) {Compute $F_{3}$ at every grid point, using the given terminal value $F_{4}$};
+\node[stepc,draw=bwc,text=bwc] at (0.3,-7.15) {2};
+\node[leg] at (0.6,-7.15) {In stage 2, try every state $z'$ at the end of the stage from each grid point and keep the best (thick arrows)};
+\node[stepc,draw=bwc,text=bwc] at (0.3,-7.75) {3};
+\node[leg] at (0.6,-7.75) {Repeat for stage 1. The optimal value from the initial state $z^{\mathrm{init}}$ is $F_{1}(z^{\mathrm{init}})$};
+
+\end{tikzpicture}%
+}
+\caption{Illustration of dynamic programming. (a) The system state is discretised into grid points, and the value function is computed backwards in time, starting from a given terminal value. For each grid point, every state at the end of the stage on the grid is tried, and the best combination of immediate return and value of the following stages is kept. (b) The value function is only known at the grid points and is interpolated between them.}
+\label{fig:dp_basic}
+\end{figure}
+
+A major limitation of traditional discretisation-based
+dynamic programming is the computational effort required
+to evaluate and store value functions. As the number of
+state variables increases, the number of possible state
+combinations can grow exponentially. This phenomenon,
+known as the \textit{curse of dimensionality}, can make
+large-scale problems computationally impractical
+\parencite[p.~100]{labadie2004}.
+
+
+\subsection{Stochastic Dynamic Programming}
+\label{subsec:stochastic_dynamic_programming}
+
+Stochastic dynamic programming (SDP) extends conventional dynamic programming to sequential decision problems where future outcomes are uncertain. While deterministic dynamic programming assumes known state transitions, SDP incorporates uncertainty by representing possible future outcomes through probability distributions. Decisions are therefore made by considering both the immediate objective value and the expected value of future operation, rather than assuming a single predetermined outcome \parencite[pp.~674--675]{yakowitz1982}.
+
+Similar to deterministic dynamic programming, SDP decomposes the optimisation problem into stages connected through state variables and value functions. However, the future state depends not only on the current state and decisions, but also on the realisation of uncertain parameters. The value functions therefore represent the optimal expected future value, accounting for the possible outcomes and their associated probabilities. By solving the problem recursively, SDP determines an operating policy that specifies optimal decisions based on the information available at each stage \parencite[Sec.~2.3]{castelletti2010}. % CHECKED (Claude, 2026-11-29, Anders): castelletti2010 read from the publisher's free-access page. Par. 3 (value functions; a decision gives an immediate reward and affects the next state), par. 12 (the policy returns the decision for a given state) and Sec. 2.3 (Bellman equation solved recursively) cover this paragraph. The article has paragraph numbers, not pages.
+
+% REMOVED (Claude, 2026-12-01, Anders): the paragraph with the SDP recursion and its Markov-chain form (two equations). The reader
+% does not need them for this report; the two paragraphs above describe the method in words.
+
+The choice of state variables is important in stochastic dynamic programming, as they must contain sufficient information to describe the current system and determine the probability distribution of future states, given the current decision. Increasing the number of state variables allows more
+information to be represented, but also expands the state
+space and can substantially increase computational
+requirements, particularly when the state space is discretised
+\parencite[p.~674]{yakowitz1982}.
+
+Although SDP provides a suitable framework for sequential optimisation under uncertainty, its application to large-scale problems can be computationally demanding. The need to evaluate expected future values across combinations of state variables and uncertain outcomes can result in rapidly increasing computational requirements. \textcite[pp.~1140, 1144]{cervellera2006} discuss these challenges in multireservoir optimisation and investigate approximation techniques to reduce the computational burden. These limitations motivate decomposition-based approaches, which approximate future value functions rather than explicitly evaluating them across the entire state space \parencite[pp.~359, 361]{pereira1991}. % CHECKED (Claude, 2026-11-29, Anders): cervellera2006 read. p. 1140 (curse of dimensionality in SDP for reservoir networks), p. 1144 (uniform grid grows exponentially; neural-network approximation of the value functions and efficient discretisation). Pages added to the citation.
+
+
+\subsection{Benders Decomposition}
+\label{subsec:benders_decomposition}
+
+Benders decomposition is an optimisation technique that
+divides a large optimisation problem into a master problem
+and one or more subproblems. The master problem determines
+a subset of decision variables, while the subproblems
+evaluate the consequences of these decisions. Information
+from the subproblems is returned to the master problem
+through additional linear constraints, known as
+\textit{Benders cuts}, which progressively improve its
+representation of the original problem
+\parencite[pp.~238--239, 242--246]{benders1962}.
+
+For linear problems, optimality cuts
+can be generated from the dual solutions of the
+subproblems.
+% NEW (Claude, 2026-11-28, Anders): the link from duality to the cuts, moved here from the section on the dual problem. Draft.
+The slope of a cut is obtained from the dual variables of the constraints that link the master problem and the subproblem. These dual variables measure how the optimal value of the subproblem changes when the master decision changes the right-hand side of the linking constraints.
+% NEW (Claude, 2026-11-29, Anders): the two-stage problem taken up again, so that the recourse function and the cuts are tied together here. Draft.
+In a two-stage stochastic problem, the master problem contains the first-stage decisions and the subproblems are the second-stage problems of the scenarios \parencite[p.~182]{birgeLouveaux2011}. The cuts then approximate the recourse function, which is also called the future cost function. % src: pereira1991 pp. 361-362; birgeLouveaux2011 p. 182
+% CHANGED (2026-11-29, Anders): "Under the relevant LP assumptions," removed; the assumption used is named in the next sentence.
+
+% NEW (Claude, 2026-11-29, Anders): the optimality cut and the master problem written out in the notation of the two-stage problem. Draft.
+Let $\hat{x}$ be a trial first-stage decision, and let scenario $k=1,\ldots,K$ have probability $p_k$ and second-stage data $q_k$, $h_k$ and $T_k$. Solving the second-stage problem in \eqref{eq:second_stage} for $\hat{x}$ in each scenario gives the dual variables $\mu_k$ of the constraints $Wy=h_k-T_k\hat{x}$. These define the optimality cut
+\begin{equation}
+\mathcal{Q}(x)\;\ge\;\sum_{k=1}^{K}p_k\,\mu_k^{\top}(h_k-T_kx)\;=\;\mathcal{Q}(\hat{x})+\lambda^{\top}(x-\hat{x}),\qquad \lambda=-\sum_{k=1}^{K}p_k\,T_k^{\top}\mu_k,
+\label{eq:benders_cut}
+\end{equation}
+which holds for all $x$ and is tight at $\hat{x}$. The cut is thus given by the value of the recourse function at the trial decision and a slope $\lambda$ computed from the dual variables. The master problem replaces the recourse function by a variable $\alpha$ that is bounded by the cuts found so far,
+\begin{equation}
+\begin{array}{@{}l@{\quad}l@{}}
+\min & c^{\top}x+\alpha\\[1ex]
+\text{s.t.} & Ax=b,\quad x\ge 0,\\[1ex]
+ & \alpha\ge\mathcal{Q}(\hat{x}_{\ell})+\lambda_{\ell}^{\top}(x-\hat{x}_{\ell}),\quad \ell=1,\ldots,L,
+\end{array}
+\label{eq:benders_master}
+\end{equation}
+where $\hat{x}_{\ell}$ and $\lambda_{\ell}$ are the trial decision and the slope of cut $\ell$ \parencites[pp.~183--184]{birgeLouveaux2011}[pp.~362--363]{pereira1991}. % src: birgeLouveaux2011 eqs. (1.2)-(1.7), pp. 183-184 (master program with optimality cuts built from the simplex multipliers of the second-stage problems, weighted by the scenario probabilities); pereira1991 eqs. (7)-(11), pp. 362-363 (the scalar variable alpha bounded by hyperplanes from the dual variables). The form with value and slope is the same cut rewritten around the trial decision; the rewriting is ours. The dual variables are called mu and the slope lambda (as in chapter 6), to avoid clashes with the transition probabilities pi and the transition function g_t.
+
+These cuts form supporting hyperplanes that provide
+lower approximations of convex future cost functions.
+% NEW (Claude, 2026-11-28 and 2026-11-29, Anders): why the cuts are valid. Draft.
+With fixed recourse, the recourse function is convex, so a linear function built from its value and slope at one point never lies above it \parencites[p.~107]{birgeLouveaux2011}[p.~69]{boydVandenberghe2004}. In a maximisation problem the recourse function is concave, and the cuts lie on or above it. % src: boydVandenberghe2004 p. 69; birgeLouveaux2011 p. 107
+% NEW (Claude, 2026-11-29, Anders): where the two bounds come from. Draft.
+The master problem contains only some of the cuts, so its optimal value is a lower bound on the optimal cost for a convex cost function. Evaluating the recourse function at the solution of the master problem gives an upper bound. % src: pereira1991 eqs. (12)-(13), pp. 363-364
+The approximations are refined by iteratively solving
+the master problem and subproblems until the upper
+and lower bounds on the optimal objective value are
+sufficiently close
+\parencite[pp.~361--364]{pereira1991}.
+
+
+\subsection{Stochastic Dual Dynamic Programming}
+\label{subsec:stochastic_dual_dynamic_programming}
+
+Stochastic dual dynamic programming (SDDP) is a
+decomposition-based optimisation method for solving
+large-scale multistage stochastic programming problems.
+The method builds on stochastic dynamic programming
+and Benders decomposition. Instead of explicitly
+evaluating future cost functions for every possible state,
+SDDP uses approximations that are improved iteratively.
+This avoids the need for explicit state discretisation,
+which is a major computational limitation of conventional
+dynamic programming
+\parencite[p.~359]{pereira1991}.
+
+The following description considers the classical
+cost-minimisation formulation of SDDP. In this setting,
+expected future cost functions are approximated using
+piecewise-linear functions constructed from Benders cuts.
+The cuts are generated using dual information from linear
+programming subproblems and provide lower approximations
+of the future cost functions. As additional cuts are
+generated, these approximations are progressively tightened
+\parencite[pp.~361--367]{pereira1991}.
+% NEW (Claude, 2026-11-28, Anders): the convexity requirement, moved here from the paragraph on nonlinear and integer problems. Draft.
+The cuts are only valid when the future cost functions are convex. SDDP therefore requires convex stage problems, and integer variables cannot be included directly \parencite[p.~938]{helseth2016}.
+For profit-maximisation problems, the corresponding
+approximations provide upper bounds on future profits,
+and the directions of the optimality bounds are reversed
+\parencite[pp.~5, 7--8]{tilmant2008}.
+
+% NEW (Claude, 2026-11-29, Anders): the stage problem with alpha and the cuts, and how a cut is built. Written as maximisation, as the two recursions above and the figures. Draft.
+Written as a maximisation problem, in line with the recursion in \eqref{eq:dp_recursion}, the stage problem of SDDP in stage $s$ with incoming state $z_s$ and outcome $\xi_s$ of the uncertain parameters is
+\begin{equation}
+\begin{array}{@{}l@{\quad}l@{}}
+\max & f_s(z_s,x_s,\xi_s)+\beta\,\alpha\\[1ex]
+\text{s.t.} & z_{s+1}=g_s(z_s,x_s,\xi_s),\\[1ex]
+ & \alpha\le\hat{Q}_{\ell}+\lambda_{\ell}^{\top}(z_{s+1}-\hat{z}_{\ell}),\quad \ell=1,\ldots,L.
+\end{array}
+\label{eq:sddp_stage}
+\end{equation}
+The immediate return and the next state now also depend on the outcome $\xi_s$. The variable $\alpha$ represents the expected value of the later stages and is bounded from above by the cuts. Cut $\ell$ is built in the backward pass from a trial state $\hat{z}_{\ell}$ reached in the forward pass. Stage $s+1$ is solved from this state for every outcome $j=1,\ldots,J$ with probability $p_j$. This gives the optimal values $\hat{F}_j$ and the slopes $\lambda_j$, which are the dual variables of the constraints that fix the incoming state. The cut has the value $\hat{Q}_{\ell}=\sum_{j}p_j\hat{F}_j$ and the slope $\lambda_{\ell}=\sum_{j}p_j\lambda_j$ \parencite[pp.~365--367]{pereira1991}. % src: pereira1991 pp. 365-367 (for each trial state the next stage is solved for every scenario, and the expected multiplier gives one supporting hyperplane of the expected future cost function); helseth2016 eqs. (2), (9), (14)-(16), pp. 938-939 (the same in maximisation form, with the future profit variable alpha bounded by cuts built from dual values)
+
+% NEW (Claude, 2026-11-29, Anders): single-cut against multicut, which chapter 6 relies on. Draft.
+This is the single-cut approach. The expectation is taken when the cut is built, and one variable $\alpha$ represents the expected future value. In the multicut approach a separate cut and a separate variable are kept for each outcome, and the expectation is taken in the objective function. Multicut gives the stage problem more information about the value functions but increases the number of variables and cuts \parencite[p.~520]{fullnerRebennack2025}. % src: fullnerRebennack2025 Sec. 21.2.1, p. 520
+
+The SDDP algorithm operates iteratively through forward
+and backward passes. During the forward pass, the
+optimisation problem is solved sequentially using the
+current approximations of future cost functions.
+Uncertain outcomes are sampled to generate trajectories
+of state variables and corresponding decisions.
+During the backward pass, the optimisation proceeds from
+the final stage towards the initial stage. The stage
+problems are solved using states obtained during the
+forward pass, and dual solutions are used to construct
+additional cuts that improve the approximations of
+future cost functions. These two procedures are repeated
+to progressively refine the decision policy
+\parencite[pp.~365--368]{pereira1991}.
+
+The solution quality can be evaluated by comparing
+bounds on the optimal objective value. For a
+cost-minimisation problem, the approximated future cost
+functions provide a lower bound on the optimal objective
+value. The expected cost of a feasible decision policy
+provides an upper bound, which can be estimated through
+simulation. Since the simulated estimate is subject to
+statistical uncertainty, this must be considered when
+assessing the remaining optimality gap
+\parencite[p.~67]{shapiro2011}.
+
+The classical SDDP formulation assumes linear stage
+problems and stagewise-independent uncertainty.
+However, certain forms of temporal dependence can be
+handled by introducing additional state variables.
+The validity of the approximations and the convergence
+properties therefore depend on the mathematical structure
+of the optimisation problem and the assumptions underlying
+the algorithm
+\parencite[pp.~63--68]{shapiro2011}.
+
+The overall structure of the SDDP algorithm is illustrated
+in Figure~\ref{fig:sddp_original}, showing the iterative
+interaction between the forward and backward passes.
+
+% NOTE (Claude, 2026-11-29, Anders): caption corrected to SDDP with stagewise-independent uncertainty; cut sets indexed as in chapter 6 (the cut set of week t is used when week t is solved).
+% Original SDDP illustration (stagewise independent uncertainty). Requires in the preamble
+%   \usepackage{amsmath,amssymb}
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta,calc,backgrounds}
+\begin{figure}[H]
+\centering
+\definecolor{fwc}{RGB}{24,95,165}
+\definecolor{bwc}{RGB}{216,90,48}
+\definecolor{ubc}{RGB}{15,110,86}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  ftitle/.style={font=\fontsize{10}{12}\selectfont\bfseries},
+  fs/.style={font=\fontsize{9}{11}\selectfont},
+  ffs/.style={font=\fontsize{8}{9.6}\selectfont},
+  head/.style={font=\fontsize{9}{11}\selectfont\bfseries},
+  st/.style={circle,draw=gray!55,fill=white,minimum size=7.5mm,inner sep=0pt,font=\fontsize{9}{11}\selectfont},
+  fw/.style={st,draw=fwc,fill=fwc!12,very thick},
+  bw/.style={st,draw=bwc,fill=bwc!12,very thick},
+  ub/.style={st,draw=ubc,fill=ubc!12,very thick},
+  dimst/.style={st,draw=gray!25,text=gray!35},
+  avg/.style={circle,draw=bwc,fill=white,very thick,minimum size=5.2mm,inner sep=0pt,font=\fontsize{9}{11}\selectfont,text=bwc},
+  trans/.style={gray!30},
+  fwarrow/.style={-{Stealth[length=2.4mm]},very thick,fwc},
+  cutarrow/.style={-{Stealth[length=1.6mm]},bwc!65,dashed},
+  stepc/.style={circle,draw,thick,inner sep=0pt,minimum size=4.2mm,font=\fontsize{7}{8.4}\selectfont\bfseries},
+  leg/.style={anchor=west,text width=7.0cm,font=\fontsize{8}{9.6}\selectfont,align=left},
+]
+
+%================ (a) Forward pass ================
+\node[ftitle] at (3.3,2.3) {(a) Forward pass};
+\draw[-{Stealth[length=2mm]},fwc,thick] (-0.3,1.85) -- (6.9,1.85);
+
+\foreach \w/\x in {1/0,2/2.2,3/4.4,4/6.6}{
+  \node[head] at (\x,0.85) {Week \w};
+  \node[stepc,draw=fwc,text=fwc] at (\x,1.4) {\w};
+}
+\foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+  \node[fs,anchor=east] at (-0.55,\y) {$\xi=\s$};
+}
+
+\node[dimst] (a11) at (0,0)    {1};
+\node[fw]    (a12) at (0,-1.2) {2};
+\node[dimst] (a13) at (0,-2.4) {3};
+\foreach \w/\x in {2/2.2,3/4.4,4/6.6}{
+  \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+    \node[st] (a\w\s) at (\x,\y) {\s};
+  }
+}
+\node[fw] at (a23) {3};
+\node[fw] at (a31) {1};
+\node[fw] at (a42) {2};
+
+\begin{pgfonlayer}{background}
+  \foreach \j in {1,2,3}{ \draw[trans] (a12) -- (a2\j); }
+  \foreach \i in {1,2,3}{ \foreach \j in {1,2,3}{
+    \draw[trans] (a2\i) -- (a3\j);
+    \draw[trans] (a3\i) -- (a4\j);
+  } }
+\end{pgfonlayer}
+\draw[fwarrow] (a12) -- (a23);
+\draw[fwarrow] (a23) -- (a31);
+\draw[fwarrow] (a31) -- (a42);
+
+\node[fs,text=fwc] at (0,-3.2)   {$V^{\mathrm{init}}$};
+\node[fs,text=fwc] at (2.2,-3.2) {$\widehat{v}_2$};
+\node[fs,text=fwc] at (4.4,-3.2) {$\widehat{v}_3$};
+\node[fs,text=fwc] at (6.6,-3.2) {$\widehat{v}_4$};
+
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-4.0) {1};
+\node[leg] at (-1.0,-4.0) {Solve week 1 with the known realisation and incoming volume $V^{\mathrm{init}}$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-4.8) {2};
+\node[leg] at (-1.0,-4.8) {Sample $\xi_2$ with probabilities $p_\xi$, independent of week 1, and solve week 2 with the trial volume $\widehat{v}_2$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-5.6) {3};
+\node[leg] at (-1.0,-5.6) {Sample $\xi_3$ and solve week 3 with the trial volume $\widehat{v}_3$};
+\node[stepc,draw=fwc,text=fwc] at (-1.3,-6.4) {4};
+\node[leg] at (-1.0,-6.4) {Sample $\xi_4$ and solve week 4 with $\widehat{v}_4$. The discounted path profit contributes to a Monte Carlo estimate of the policy's expected profit};
+
+%================ (b) Backward pass ================
+\begin{scope}[xshift=9.0cm]
+\node[ftitle] at (3.3,2.3) {(b) Backward pass};
+\draw[-{Stealth[length=2mm]},bwc,thick] (6.9,1.85) -- (-0.3,1.85);
+
+\foreach \w/\x in {1/0,2/2.2,3/4.4,4/6.6}{
+  \node[head] at (\x,0.85) {Week \w};
+}
+\node[stepc,draw=ubc,text=ubc] at (0,1.4)   {4};
+\node[stepc,draw=bwc,text=bwc] at (2.2,1.4) {3};
+\node[stepc,draw=bwc,text=bwc] at (4.4,1.4) {2};
+\node[stepc,draw=bwc,text=bwc] at (6.6,1.4) {1};
+\foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+  \node[fs,anchor=east] at (-0.55,\y) {$\xi=\s$};
+}
+
+\node[dimst] (b11) at (0,0)    {1};
+\node[ub]    (b12) at (0,-1.2) {2};
+\node[dimst] (b13) at (0,-2.4) {3};
+\foreach \w/\x in {2/2.2,3/4.4,4/6.6}{
+  \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+    \node[bw] (b\w\s) at (\x,\y) {\s};
+  }
+}
+
+\node[avg] (s4) at (5.5,-1.2) {$\Sigma$};
+\node[avg] (s3) at (3.3,-1.2) {$\Sigma$};
+\node[avg] (s2) at (1.1,-1.2) {$\Sigma$};
+
+\foreach \j in {1,2,3}{
+  \draw[cutarrow] (b4\j) -- (s4);
+  \draw[cutarrow] (s4) -- (b3\j);
+  \draw[cutarrow] (b3\j) -- (s3);
+  \draw[cutarrow] (s3) -- (b2\j);
+  \draw[cutarrow] (b2\j) -- (s2);
+}
+\draw[cutarrow] (s2) -- (b12);
+
+\node[fs,text=ubc] at (0,-3.2)   {$V^{\mathrm{init}}$};
+\node[fs,text=bwc] at (2.2,-3.2) {$\widehat{v}_2$};
+\node[fs,text=bwc] at (4.4,-3.2) {$\widehat{v}_3$};
+\node[fs,text=bwc] at (6.6,-3.2) {$\widehat{v}_4$};
+
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-4.0) {1};
+\node[leg] at (-1.0,-4.0) {Solve week 4 for every realisation at $\widehat{v}_4$, average the cuts with $p_\xi$ ($\Sigma$) and add one cut to $\mathcal{L}_3$};
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-4.8) {2};
+\node[leg] at (-1.0,-4.8) {Solve week 3 for every realisation at $\widehat{v}_3$ using $\mathcal{L}_3$, and add one averaged cut to $\mathcal{L}_2$};
+\node[stepc,draw=bwc,text=bwc] at (-1.3,-5.6) {3};
+\node[leg] at (-1.0,-5.6) {Solve week 2 for every realisation at $\widehat{v}_2$ using $\mathcal{L}_2$, and add one averaged cut to $\mathcal{L}_1$};
+\node[stepc,draw=ubc,text=ubc] at (-1.3,-6.4) {4};
+\node[leg] at (-1.0,-6.4) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_1$ to obtain the upper bound $\overline{z}$};
+\end{scope}
+
+%================ (c) Cut approximation ================
+\node[ftitle] at (7.2,-7.3) {(c) Cut approximation of the expected future value $\alpha_{s}$};
+\begin{scope}[shift={(3.7,-12.25)}]
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (7.4,0);
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (0,4.5);
+  \node[fs] at (3.6,-0.75) {End-of-week volume $v_s$};
+  \node[fs,rotate=90] at (-0.45,2.2) {$\alpha_{s}$};
+
+  \begin{scope}
+    \clip (0,0) rectangle (7,4.3);
+    \draw[gray!60,dashed,thick] (0,4.0) -- (7,4.0);
+    \draw[gray!70,densely dashed,thick,domain=0:7,samples=60] plot (\x,{3.6-3.2*exp(-0.45*\x)});
+    \draw[bwc!55] (0,0.6416) -- (7,7.0683);
+    \draw[bwc!55] (0,1.4445) -- (7,4.5735);
+    \draw[bwc!55] (0,2.3604) -- (7,3.6323);
+    \draw[bwc,line width=1.6pt] (0,0.6416) -- (1.704,2.206) -- (3.452,2.988) -- (7,3.6323);
+  \end{scope}
+  \node[ffs,text=gray!80,anchor=south west] at (0.05,4.0) {Upper bound before any cuts};
+
+  \foreach \a/\fa/\n in {1.0/1.5597/1, 2.6/2.6067/2, 4.6/3.1962/3}{
+    \draw[gray!60,dotted,thick] (\a,0) -- (\a,\fa);
+    \fill[bwc] (\a,\fa) circle (2pt);
+    \node[ffs,below] at (\a,-0.02) {$n=\n$};
+  }
+
+  \draw[gray!70,densely dashed,thick] (4.3,1.35) -- (4.9,1.35);
+  \node[ffs,anchor=west] at (5.0,1.35) {True value, unknown};
+  \draw[bwc!55] (4.3,0.95) -- (4.9,0.95);
+  \node[ffs,anchor=west] at (5.0,0.95) {Averaged cut from iteration $n$};
+  \draw[bwc,line width=1.6pt] (4.3,0.55) -- (4.9,0.55);
+  \node[ffs,anchor=west] at (5.0,0.55) {Lowest cut, used by $\alpha$};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Illustration of the SDDP algorithm with stagewise-independent uncertainty for four weeks and three possible realisations in each week. (a) The forward pass follows one sampled path and stores the trial volumes. (b) The backward pass solves every realisation at the trial volumes, starting in the last week, and adds one averaged cut to the cut set of the week before. (c) The cuts form a piecewise linear upper approximation of the expected profit-to-go.}
+\label{fig:sddp_original}
+\end{figure}
+
+\subsection{Representation of Uncertainty in SDDP}
+\label{subsec:representation_of_uncertainty}
+
+Classical stochastic dual dynamic programming (SDDP)
+commonly assumes that uncertain parameters are independent
+across decision stages. However, many stochastic processes
+exhibit temporal dependence, meaning that the distribution
+of future outcomes may depend on previously observed
+conditions. The Markov property allows this dependence
+to be represented through the current state, provided
+that the state contains sufficient information to
+describe the future evolution of the process
+\parencite[pp.~650, 652]{lohndorf2019}.
+
+\subsubsection{Markov Representation}
+
+Markov-chain SDDP (MC-SDDP) represents temporally
+dependent uncertainty using a finite number of discrete
+Markov states. For example, electricity prices can be
+divided into low, medium, and high price states.
+Transition probabilities describe the likelihood of
+moving from one state to another.
+
+At each decision stage, a separate approximation of
+the future value function is maintained for each Markov
+state. During the backward pass, transition probabilities
+are used to weight the contributions from possible
+successor states when constructing Benders cuts for
+the expected future value functions
+\parencite[pp.~495--497]{fullnerRebennack2025}.
+% NEW (Claude, 2026-11-29, Anders): the single-cut formulas with transition probabilities. Draft.
+With the single-cut approach, the cut added for Markov state $m$ in stage $s$ has the value $\hat{Q}_{\ell}=\sum_{m'}\pi_{mm'}\hat{F}_{m'}$ and the slope $\lambda_{\ell}=\sum_{m'}\pi_{mm'}\lambda_{m'}$, where $\pi_{mm'}$ is the probability of moving from state $m$ to state $m'$, and $\hat{F}_{m'}$ and $\lambda_{m'}$ are obtained by solving stage $s+1$ in Markov state $m'$ from the trial state. The computational effort grows linearly with the number of Markov states \parencite[p.~499]{fullnerRebennack2025}. % src: fullnerRebennack2025 p. 499 (cuts are derived for each state's value function separately; only the transition probabilities enter the intercept and gradient formulas; effort grows linearly with the number of Markov states)
+% NEW (Claude, 2026-11-29, Anders): reference to the figure, which now shows the backward pass only. Draft.
+Figure~\ref{fig:sddp} illustrates the backward pass. The forward pass and the cut approximation are as in Figure~\ref{fig:sddp_original}, except that the Markov state of the next stage is sampled with the transition probabilities and that each Markov state has its own cuts.
+
+
+% NOTE (Claude, 2026-11-29, Anders): the figure shows the backward pass only; the forward pass and the cut panel were removed because they repeated the first SDDP figure. Figure texts use one cut per week and current Markov state, m for the state, s for the stage and T for the last period of the week, as in chapter 6.
+% SDDP illustration. Requires in the preamble
+%   \usepackage{amsmath,amssymb}
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta,calc,backgrounds}
+\begin{figure}[H]
+\centering
+\definecolor{fwc}{RGB}{24,95,165}
+\definecolor{bwc}{RGB}{216,90,48}
+\definecolor{ubc}{RGB}{15,110,86}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={circle,draw=gray!55,fill=white,minimum size=7.5mm,inner sep=0pt,font=\fontsize{9}{11}\selectfont},
+  fw/.style={st,draw=fwc,fill=fwc!12,very thick},
+  bw/.style={st,draw=bwc,fill=bwc!12,very thick},
+  ub/.style={st,draw=ubc,fill=ubc!12,very thick},
+  dimst/.style={st,draw=gray!25,text=gray!35},
+  trans/.style={gray!30},
+  fwarrow/.style={-{Stealth[length=2.4mm]},very thick,fwc},
+  cutarrow/.style={-{Stealth[length=1.6mm]},bwc!60,dashed},
+  stepc/.style={circle,draw,thick,inner sep=0pt,minimum size=4.2mm,font=\fontsize{7}{8.4}\selectfont\bfseries},
+  head/.style={font=\fontsize{9}{11}\selectfont\bfseries},
+  leg/.style={anchor=west,text width=6.2cm,font=\fontsize{8}{9.6}\selectfont,align=left},
+]
+
+%================ Backward pass ================
+\begin{scope}[xshift=8.0cm]
+\node[font=\fontsize{10}{12}\selectfont\bfseries] at (2.7,2.3) {Backward pass};
+\draw[-{Stealth[length=2mm]},bwc,thick] (5.7,1.85) -- (-0.3,1.85);
+
+\foreach \w/\x in {1/0,2/1.8,3/3.6,4/5.4}{
+  \node[head] at (\x,0.85) {Week \w};
+}
+\node[stepc,draw=ubc,text=ubc] at (0,1.4)   {4};
+\node[stepc,draw=bwc,text=bwc] at (1.8,1.4) {3};
+\node[stepc,draw=bwc,text=bwc] at (3.6,1.4) {2};
+\node[stepc,draw=bwc,text=bwc] at (5.4,1.4) {1};
+\foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+  \node[font=\fontsize{9}{11}\selectfont,anchor=east] at (-0.55,\y) {$m=\s$};
+}
+
+\node[dimst] (b11) at (0,0)    {1};
+\node[ub]    (b12) at (0,-1.2) {2};
+\node[dimst] (b13) at (0,-2.4) {3};
+\foreach \w/\x in {2/1.8,3/3.6,4/5.4}{
+  \foreach \s/\y in {1/0,2/-1.2,3/-2.4}{
+    \node[bw] (b\w\s) at (\x,\y) {\s};
+  }
+}
+
+\foreach \i in {1,2,3}{ \foreach \j in {1,2,3}{
+  \draw[cutarrow] (b4\j) -- (b3\i);
+  \draw[cutarrow] (b3\j) -- (b2\i);
+} }
+\foreach \j in {1,2,3}{ \draw[cutarrow] (b2\j) -- (b12); }
+
+\node[ubc,font=\fontsize{9}{11}\selectfont] at (0,-3.2)   {$V^{\mathrm{init}}$};
+\node[bwc,font=\fontsize{9}{11}\selectfont] at (1.8,-3.2) {$\widehat{v}_2$};
+\node[bwc,font=\fontsize{9}{11}\selectfont] at (3.6,-3.2) {$\widehat{v}_3$};
+\node[bwc,font=\fontsize{9}{11}\selectfont] at (5.4,-3.2) {$\widehat{v}_4$};
+
+\node[leg,anchor=north west] (leg1) at (6.9,1.75) {Solve week 4 in every state $m'$ at $\widehat{v}_4$ and add one cut, weighted by $\pi^3_{mm'}$, to each $\mathcal{L}_{3,m}$};
+\node[stepc,draw=bwc,text=bwc] at ([xshift=-3mm]leg1.west) {1};
+\node[leg,anchor=north west] (leg2) at ([yshift=-2mm]leg1.south west) {Solve week 3 in every state $m'$ at $\widehat{v}_3$ using $\mathcal{L}_{3,m'}$, and add one cut, weighted by $\pi^2_{mm'}$, to each $\mathcal{L}_{2,m}$};
+\node[stepc,draw=bwc,text=bwc] at ([xshift=-3mm]leg2.west) {2};
+\node[leg,anchor=north west] (leg3) at ([yshift=-2mm]leg2.south west) {Solve week 2 in every state $m'$ at $\widehat{v}_2$ using $\mathcal{L}_{2,m'}$, and add one cut, weighted by $\pi^1_{m_1m'}$, to $\mathcal{L}_{1,m_1}$};
+\node[stepc,draw=bwc,text=bwc] at ([xshift=-3mm]leg3.west) {3};
+\node[leg,anchor=north west] (leg4) at ([yshift=-2mm]leg3.south west) {Solve week 1 at $V^{\mathrm{init}}$ using $\mathcal{L}_{1,m_1}$ to obtain the upper bound $\overline{z}$};
+\node[stepc,draw=ubc,text=ubc] at ([xshift=-3mm]leg4.west) {4};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Backward pass of the Markov-chain SDDP algorithm for four weeks and three Markov states. Every Markov state is solved at the trial volumes from the forward pass, starting in the last week, and one cut, weighted by the transition probabilities, is added to the cut set of each state in the week before.}
+\label{fig:sddp}
+\end{figure}
+
+\subsubsection{Time-series Representation}
+
+% CHANGED (Claude, 2026-11-30, Anders): shortened from three paragraphs to one, since the model does not use this representation and the part only has to say why a Markov chain is chosen. The first sentence is put together from two of the group's. Draft.
+% CHECKED 2026-11-30: lohndorf2019 p. 650 (TS-SDDP is restricted to the linear case and right-hand side uncertainty; MC-SDDP allows any parameter), p. 653 (the time-series approach is appropriate only for uncertainty in the right-hand side; otherwise the added state variables destroy convexity of the cost-to-go functions); fullnerRebennack2025 p. 498 (dependent uncertainty in the objective coefficients would destroy convexity if handled by expanding the state, so it is modelled by a discrete Markov chain), p. 499 (cuts are derived for each Markov state separately).
+Time-series SDDP (TS-SDDP) describes the uncertain parameters with a time-series model, for example an autoregressive model for inflow, and includes the information from previous stages in an extended system state. This approach is restricted to linear models and to uncertainty in the right-hand side of the stage problems. Uncertain prices enter the objective function, where an extended state would make the future value functions nonconvex \parencites[pp.~650, 653]{lohndorf2019}[p.~498]{fullnerRebennack2025}. MC-SDDP does not have this restriction, but it requires a separate set of cuts for each Markov state.
+
+
+% NOTE (2026-11-30): a chapter of its own after the group's restructuring. The text on intertemporal operation and water value is also in the background chapter (02_background_version_3).
+\section{Pumped-Storage Operation and Valuation}
+\label{sec:phs_valuation}
+
+% NEW (Claude, 2026-11-30, Anders): opening paragraph that says how this chapter relates to the optimisation theory. Draft.
+This chapter connects the optimisation theory of the previous chapter to hydropower and to its use in this project report. It first describes how pumping and generation link the operating decisions of a pumped-storage plant over time. It then presents the water value, which is the quantity that the dual variables and the cuts of the previous chapter measure, and the terminal value function, which gives a value to the water that remains at the end of the planning horizon.
+
+\subsection{Intertemporal Operation}
+
+Pumped-storage hydropower allows energy to be stored
+through pumping and recovered through electricity
+generation. Pumping consumes electricity to transfer
+water to an upper reservoir, while generation releases
+stored water to produce electricity. Since both
+operations affect the amount of water available in
+subsequent periods, operating decisions are linked
+through the reservoir balance. The system is also
+subject to conversion losses and physical limits on
+storage, pumping and generation capacities
+\parencites[pp.~6--7]{blakers2021}[pp.~347--349]{chazarra2017}.
+
+For a profit-maximising, price-taking operator,
+the operating decision involves choosing when to
+pump, generate or preserve the stored water.
+Pumping incurs an immediate electricity cost but
+increases future generation opportunities, whereas
+generation provides current revenue while reducing
+stored energy. Optimal operation therefore involves
+balancing current market prices against the value
+of future operating opportunities
+\parencite{horsleyWrobel2002,tilmant2008}.
+
+
+\subsection{Water Value and Opportunity Cost}
+
+Water value represents the marginal economic value
+of water held in storage. It describes how the
+optimal operating value changes following a small
+increase in available stored water, with the other
+system characteristics held constant. Under suitable
+mathematical conditions, this marginal value can
+be represented by the derivative of the future
+value function or a shadow price associated with
+the reservoir water balance
+\parencites[pp.~3, 5, 11]{tilmant2008}{horsleyWrobel2002}.
+% NEW (Claude, 2026-11-30, Anders): the link back to the dual problem and to the cuts (supervisor). Draft.
+This shadow price is a dual variable as defined for the dual problem in \eqref{eq:lp_dual}, belonging to the constraint that balances the water in the reservoir. In SDDP the same dual variables give the slopes of the cuts, so the water value in a given stage and state is the slope of the binding cut \parencite[p.~941]{helseth2016}. % src: helseth2016 p. 941 (expected water values are the coefficients of the binding cut for that stage and state); p. 939 (cuts built from the dual values of the water balance)
+
+Water value reflects the opportunity cost of using
+stored water for current generation rather than
+preserving it for future operation. For pumped-storage
+systems, it is also relevant when evaluating whether
+the cost of pumping is justified by the additional
+stored energy. These decisions depend on electricity
+prices, conversion efficiencies and operating
+constraints. The marginal value of stored water
+should be distinguished from the marginal value of
+physical storage, pumping and generation capacities,
+which reflects the benefit of expanding the
+corresponding operational limits
+\parencite{horsleyWrobel2002}.
+
+
+\subsection{Terminal Value Functions}
+
+In finite-horizon pumped-storage optimisation,
+water remaining in storage at the final stage may
+retain economic value beyond the modelled period.
+A terminal value function represents this remaining
+value and can be included in the objective function
+to account for future operating opportunities
+\parencite[p.~3]{tilmant2008}.
+Without an appropriate treatment of terminal storage,
+operating decisions near the end of the horizon may
+be distorted. Alternatives include imposing a final
+storage constraint \parencite[p.~347]{chazarra2017}
+or extending the planning horizon
+\parencites[pp.~658--659]{lohndorf2019}[pp.~458--459]{fullnerRebennack2025}.
+
+
+
+
