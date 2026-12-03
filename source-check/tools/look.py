@@ -22,6 +22,10 @@ pages = [(parts[i], parts[i + 1]) for i in range(1, len(parts) - 1, 2)] or [("tx
 width = 260
 if args and args[0] == "--width":
     width, args = int(args[1]), args[2:]
+if args and args[0] == "--in":      # --in 5-9 : search only these pdf pages
+    lo, hi = (args[1].split("-") + [args[1]])[:2]
+    pages = [(p, b) for p, b in pages if p.isdigit() and int(lo) <= int(p) <= int(hi)]
+    args = args[2:]
 if args and args[0] == "--page":
     for n in args[1:]:
         for p, body in pages:

@@ -144,7 +144,7 @@ def clean(tex, table=False):
 
 
 ABBR = re.compile(r"(?<![A-Za-z])(?:et al|e\.g|i\.e|cf|vs|Figs?|Eqs?|Secs?|approx|resp|No|Art|Ch|pp?)\.$")
-END = re.compile(r"[.!?][)\]\"'\u201d]*\s+(?=[A-Z\\$\[(`\u201c])")
+END = re.compile(r"[.!?][)\]\"'\u201d]*[\s\x01]+(?=[A-Z\\$\[(`\u201c])")
 
 
 def sentences(seg, off):
