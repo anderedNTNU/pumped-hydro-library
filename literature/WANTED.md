@@ -89,3 +89,22 @@ These are precedents for our weekly LP. None found so far combines an LP, pumped
 | Tadayon, Meiers, Ibing and others (2024). *Coordinated Dispatch of Battery and Pumped Hydro Energy Storage utilizing hydraulic short circuit*. IYCE. DOI 10.1109/IYCE60333.2024.10634909 | Ternary set and battery in German spot and ancillary markets. Abstract only | IEEE Xplore, not open |
 | Garcia Gonzalez, Oviedo-Gomez, Marino Lizuain (2026). *Optimal Scheduling of a Binary Pumped-Storage Hydro Plant Modeling the Short-Circuit Flow*. SEST. DOI 10.1109/SEST67798.2026.11712473 | Short-circuit with binary units, Spanish market with separate auctions for upward and downward reserve. Abstract only | Comillas repository, on request |
 | Chazarra, Perez-Diaz and Garcia-Gonzalez (2017). *Economic Viability of Pumped-Storage Power Plants Equipped with Ternary Units and Considering Hydraulic Short-Circuit Operation*. J. Phys. Conf. Ser. 813, 012013 | Same model as `chazarra2017`, used for pay-back periods. Abstract only | Open access, IOP |
+
+## Cited in the background chapter but not in the library (source check, 2026-12-04)
+Save the PDF as `literature/inbox/<key>.pdf`; the citation can then be checked and the row in `source-check/TABLE.md` filled in. The first six are open access, but the publisher blocks automatic download, so they must be saved by hand from a browser.
+
+| Key and paper | Cited for | Where to get it |
+|---|---|---|
+| `albertus2020longduration` Albertus et al. (2020), Joule | Technologies for long durations (2-008) | Free to read: https://www.cell.com/article/S2542435119305392/pdf |
+| `ashfaq2024comparing` Ashfaq et al. (2024), IEEE Access | Technologies for long durations (2-010) | Open access: https://ieeexplore.ieee.org/document/10521612 |
+| `blanchard2026battery` Blanchard and Megy (2026), Energy Economics | Hydrogen for infrequent cycles and long storage (2-012, 2-022) | Open access: https://doi.org/10.1016/j.eneco.2026.109331 |
+| `jankowski2024status` Jankowski et al. (2024), Energies | Development of compressed-air storage (2-015) | Open access: https://www.mdpi.com/1996-1073/17/9/2064 |
+| `ngoy2025lithiumion` Ngoy et al. (2025), Renewable and Sustainable Energy Reviews | Lithium-ion batteries (2-020, 2-021) | Open access: https://doi.org/10.1016/j.rser.2025.115971 |
+| `castelletti2010` Castelletti et al. (2010), Water Resources Research | Theory chapter (3-014); the library has only a note | Free to read: https://onlinelibrary.wiley.com/doi/pdfdirect/10.1029/2009WR008898 |
+| `chen2026technologies` Chen et al. (2026) | Ways to store compressed air (2-014) | NTNU access: https://doi.org/10.1038/s44359-026-00150-9 |
+| `nojavan2019` Nojavan et al. (2019), IET GTD | Compressed air for short-term shifting (2-016) | NTNU access: https://doi.org/10.1049/iet-gtd.2018.7022 |
+| `bazdar2022` Bazdar et al. (2022), Renewable and Sustainable Energy Reviews | Studies of compressed air focus on short-term scheduling (2-018) | NTNU access: https://doi.org/10.1016/j.rser.2022.112701 |
+| `li2019caes` Li et al. (2019), IET GTD | Longer scheduling horizon for wind and compressed air (2-019) | NTNU access: https://doi.org/10.1049/iet-gtd.2018.7081 |
+| `kordonis2023optimal` Kordonis et al. (2023), Optimal Control Applications and Methods | Batteries (2-023) | NTNU access: https://doi.org/10.1002/oca.2830 |
+
+Filed on 2026-12-04 from open repositories and checked: `shan2022evaluating`, `ma2024large` (accepted manuscript), `fokkema2022seasonal`, `moulicastillo2019` (accepted manuscript), `schaeffer2023`.
