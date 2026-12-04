@@ -76,7 +76,7 @@ These are precedents for our weekly LP. None found so far combines an LP, pumped
 |---|---|---|
 | `castelletti2010` Castelletti, Galelli, Restelli and Soncini-Sessa (2010), WRR 46, W09507 | Note written from the publisher's free-access page; `paper.pdf` and `paper.txt` missing because Wiley refuses automatic download | Free access: https://doi.org/10.1029/2009WR008898 (download the PDF by hand) |
 | `cervellera2006` Cervellera, Chen and Wen (2006), EJOR 171(3), 1139-1151 | **Filed 2026-11-29** (PDF from Anders), read, note written | done |
-| `bellman1957` Bellman (1957), *Dynamic Programming*, Princeton University Press | Book, not read. Cited for the principle of optimality without a page. The same statement is in `bellman1954theory` p. 504, which is in the library and, since 2026-11-29, in Zotero | University library |
+| `bellman1957` Bellman (1957), *Dynamic Programming*, Princeton University Press | **Filed 2026-12-04** (scan of the sixth printing from Anders), preface and Ch. III §§ 3–4 read, note written. The principle of optimality is on p. 83; the citation in the theory chapter has no page | done |
 | `lundgren2010` Lundgren, Rönnqvist and Värbrand (2010), *Optimization*, Studentlitteratur | Book, only a note in the library. Cited for linear programming and duality; the dual problem written in the theory chapter has not been checked against it | The group's own copy |
 
 ## Found on 2026-12-03: pump and turbine in reserve markets (none filed)

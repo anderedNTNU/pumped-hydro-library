@@ -5,7 +5,7 @@ For how to search for papers, see [search-log.md](search-log.md). For papers gro
 
 <!-- GENERATED BELOW -->
 
-_213 sources. Regenerated 2026-12-04 by `literature/_tools/regenerate.sh`._
+_214 sources. Regenerated 2026-12-04 by `literature/_tools/regenerate.sh`._
 
 | Key | Year | Title | Methods | Review sections | Relevance | Peer-reviewed | Read by |
 |---|---|---|---|---|---|---|---|
@@ -24,6 +24,7 @@ _213 sources. Regenerated 2026-12-04 by `literature/_tools/regenerate.sh`._
 | [`baslis2011midterm`](papers/baslis2011midterm/note.md) | 2011 | Mid-Term Stochastic Scheduling of a Price-Maker Hydro Producer With Pumped Storage | multistage-scenario-trees, deterministic-lp-milp | modelling-phs-plants, market-participation | medium | true |  |
 | [`bellman1952theory`](papers/bellman1952theory/note.md) | 1952 | On the Theory of Dynamic Programming | dynamic-programming, sdp |  | background | true |  |
 | [`bellman1954theory`](papers/bellman1954theory/note.md) | 1954 | The Theory of Dynamic Programming | dynamic-programming, sdp |  | medium | true |  |
+| [`bellman1957`](papers/bellman1957/note.md) | 1957 | Dynamic Programming | dynamic-programming |  | background | false |  |
 | [`belsnes2016applying`](papers/belsnes2016applying/note.md) | 2016 | Applying successive linear programming for stochastic short-term hydropower optimization | multistage-scenario-trees, hydro-production-function, deterministic-lp-milp, uncertainty-modelling | modelling-phs-plants, market-participation | medium | true |  |
 | [`benders1962`](papers/benders1962/note.md) | 1962 | Partitioning procedures for solving mixed-variables programming problems | benders-decomposition, deterministic-lp-milp |  | medium | true |  |
 | [`birgeLouveaux2011`](papers/birgeLouveaux2011/note.md) | 2011 | Introduction to Stochastic Programming | two-stage-stochastic, multistage-scenario-trees, benders-decomposition, sdp, risk-averse-cvar, uncertainty-modelling, adp-reinforcement-learning |  | high | false |  |
