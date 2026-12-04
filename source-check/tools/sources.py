@@ -68,6 +68,28 @@ bib = parse_bib(io.open(os.path.join(ROOT, "frozen", "references.bib"), encoding
 ledger = list(csv.DictReader(io.open(os.path.join(ROOT, "ledger.csv"), encoding="utf-8-sig")))
 keys = sorted(set(r["key"] for r in ledger))
 pdftotext = shutil.which("pdftotext")
+refetched = []
+
+
+def one_page(path, n):
+    r = subprocess.run([pdftotext, "-enc", "UTF-8", "-f", str(n), "-l", str(n), path, "-"], capture_output=True)
+    return r.stdout.decode("utf-8", errors="replace")
+
+
+def page_count(path):
+    if not one_page(path, 1):
+        return 0
+    lo, hi = 1, 2
+    while hi <= 100000 and one_page(path, hi):
+        lo, hi = hi, hi * 2
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if one_page(path, mid):
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
 rows = []
 for key in keys:
     typ, f = bib.get(key, ("NOT IN BIB", {}))
@@ -81,10 +103,18 @@ for key in keys:
     status = "pdf" if pdf else "text only" if txt else "note only" if folder else "missing"
     n_pages, out = "", os.path.join(PAGES, key + ".txt")
     if pdf and pdftotext:
-        r = subprocess.run([pdftotext, "-enc", "UTF-8", os.path.join(folder, pdf), "-"], capture_output=True)
+        path = os.path.join(folder, pdf)
+        r = subprocess.run([pdftotext, "-enc", "UTF-8", path, "-"], capture_output=True)
         pages = r.stdout.decode("utf-8", errors="replace").split("\f")
         if pages and not pages[-1].strip():
             pages = pages[:-1]
+        # Some PDFs hold form-feed characters inside a page (from symbol fonts), which would shift every later
+        # page number. Count the real pages (pdftotext prints nothing for a page past the end) and, when the
+        # counts differ, extract page by page instead.
+        real = page_count(path)
+        if real and real != len(pages):
+            pages = [one_page(path, i).replace("\f", " ") for i in range(1, real + 1)]
+            refetched.append(key)
         n_pages = len(pages)
         io.open(out, "w", encoding="utf-8", newline="\n").write(
             "".join("\n=== pdf page %d ===\n%s" % (i, p) for i, p in enumerate(pages, 1)))
@@ -121,6 +151,8 @@ with io.open(os.path.join(ROOT, "manifest.csv"), "w", encoding="utf-8-sig", newl
 by = {}
 for r in rows:
     by.setdefault(r["status"], []).append(r)
+if refetched:
+    print("extracted page by page (form feeds inside pages): " + ", ".join(refetched))
 print("sources: %d | " % len(rows) + " | ".join("%s: %d (%d citations)" % (s, len(v), sum(x["citations"] for x in v))
                                                  for s, v in sorted(by.items())))
 print("pdftotext:", pdftotext or "NOT FOUND")
