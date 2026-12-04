@@ -9,6 +9,7 @@
 - **Markov states and data:** a sourced recipe exists (NVE LA25 weather years, joint K-means per week, counting, test on the chain and on the weather years; `knowledge/topics/markov-states-method.md`). Not decided (Q-006); the matching inflow series is missing.
 - **Implementation:** the configuration for the simplified Duge case is checked value by value in `knowledge/topics/implementation-parameters.md`. Three settings conflict with ch. 6: the end-volume target, the stopping rule and the pump's reserve limit (Q-007).
 - **Review-writing skill (D-002):** built and tested on 5.2 and 5.3; unchanged since 2026-11-10 (`.claude/skills/literature-review/`).
+- **Source check (added 2026-12-04):** every citation from the introduction to the model chapter (207 citations, 77 sources, chapters as in Overleaf at thesis commit `b1b9441`) is checked against the source file, with page, a short search phrase and a paraphrase, in `source-check/TABLE.md` (rules in `source-check/RULES.md`). Result: 168 OK, 10 REWORD, 7 OVERREACH, 22 without a file in the library. Nothing in the report was changed; what to do with the 17 and who fetches the missing files is Q-017. Chapters after the model are not checked.
 - **Sources:** 141 papers, 64 grey sources, 14 theses. Eleven SDDP sources were added on 2026-11-15 and are in Zotero and `references.bib`.
 
 ## Next steps
