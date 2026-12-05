@@ -48,6 +48,7 @@ None (textbook examples).
 - (pp. 81–82) Common features of the processes: a system described at each stage by state variables, a choice of decisions at each stage, a decision transforms the state, the past does not matter for future actions.
 - (p. 83) Principle of optimality: whatever the initial state and the first decision, the decisions that remain must be an optimal policy for the state the first decision leads to.
 - (p. 84) Applying the principle gives the basic recurrence relation for the optimal N-stage return.
+- (p. 85) Ch. III § 5, a discrete stochastic process: a decision gives a distribution of next states instead of one next state; the value of a policy is measured by an expected value, and the recurrence relation takes the expected return of the remaining N − 1 stages (eq. 2). Bellman treats only the case where the outcome is known before the next decision is made.
 
 - **Not found:** the word interpolation (searched the text of the scan for interpolat, polat, erpol, extrapol on 2026-12-05). Labadie (2004, p. 100) credits Bellman (1957) with first suggesting coarse grids with interpolation; this could not be confirmed in the scan.
 
@@ -65,6 +66,7 @@ Old notation; a modern textbook is easier to read for the method itself.
 | Theory 3.3: stages, states, decisions and the recursion | The common features of the processes and the recurrence relation | pp. 81–82, 84–85; p. 9 |
 | Theory 3.3: the recursion (eq:dp_recursion) | The same recursion with stage-dependent return and transition; the discount factor on the future value is in the inventory chapter; a terminal value function after the last stage is not in the pages read | pp. 30–31 (eq. 5), p. 8 (eq. 6), p. 156 (eq. 7) |
 | Theory 3.3: value function on a grid | A grid of state values and tabulated functions; interpolation is **not** in the scan, use `pereira1991` pp. 360–361 or `labadie2004` p. 100 for that | pp. 9, 37–38 |
+| Theory 3.4: stochastic dynamic programming | The recursion for a discrete stochastic process, with the expected value of the remaining stages | p. 85 (Ch. III § 5); stochastic versions also in Ch. I §§ 24–25 (pp. 38–40, not read) and Ch. II |
 
 ## Useful quotes (with page numbers)
 None recorded; see the passages above.

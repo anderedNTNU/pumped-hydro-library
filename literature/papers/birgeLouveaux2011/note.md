@@ -85,6 +85,7 @@ Small illustrative numerical examples only (farmer: EVPI = $7,016, VSS = $1,150,
 - (pp. 432-435) SDDP (Pereira and Pinto 1991) and AND (Donohue and Birge 2006) under serial independence: sampled forward pass gives an upper-bound estimate with sample mean and standard deviation (eqs. 4.1-4.3) and confidence interval; backward pass builds cuts (lower bound); finite convergence with resampling (Philpott and Guan 2008); accuracy depends on the number of sampled scenarios.
 - (p. 436, Ex. 2) Infinite-horizon stationary version with discount factor, solved by sampling-based outer linearization (Birge and Zhao 2007).
 - (pp. 436-438) ADP: value function as weighted basis functions fitted by regression on sampled paths; linear ADP gives a lower-bound estimate, forward simulation an upper-bound estimate.
+- (p. 89) Sec. 2.10 b, dynamic programming and Markov decision processes: actions are influenced by random outcomes and carry the system from a state at stage t to a state at stage t + 1; the models assume finite or low-dimensional state spaces and a Markov structure; the typical approach is a backward recursion that gives an optimal decision for each state at each stage; with large state spaces this becomes computationally cumbersome. Points to Bellman (1957), Ross (1983) and Kall and Wallace (1994).
 
 ## Strengths
 - Authoritative, widely cited textbook; precise definitions (recourse, DEP, WS, RP, EEV, EVPI, VSS) with numerical examples.
@@ -134,6 +135,7 @@ _The main reason this note exists: when someone later needs a source for a claim
 | Theory/related work: ADP | basis-function value approximation, bounds | pp. 436-438, Sec. 10.5 |
 | Background/motivation: storage links periods | pumped storage as example of inter-period linkage | p. 417 |
 | Analogy: multistage power capacity expansion | investment + operation with load-duration curve, construction delays, block separability | pp. 28-32, Sec. 1.3; pp. 153-155 |
+| Theory 3.4: stochastic dynamic programming (textbook source instead of application studies) | States, stages, Markov structure, backward recursion, a decision for each state, and the burden of large state spaces | p. 89 (Sec. 2.10 b) |
 
 ## Useful quotes (with page numbers)
 > "the computational burden of computing Q(x) for all x" (p. 105)
