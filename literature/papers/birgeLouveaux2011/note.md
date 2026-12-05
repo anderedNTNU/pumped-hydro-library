@@ -123,6 +123,7 @@ _The main reason this note exists: when someone later needs a source for a claim
 | Model/Method: why the Markov state is needed | if xi_t depends on the past, past realizations must enter the state; Grinold's transition-probability (p_ij) approach | p. 151; p. 155 |
 | Theory 3.5 Benders: L-shaped (stochastic Benders) | algorithm, optimality cuts from probability-weighted duals, feasibility cuts, worked example | pp. 182-195, Sec. 5.1a-b |
 | Theory 3.5 Benders: cuts as supporting hyperplanes, convergence | subgradient inequality from duality, finite convergence | pp. 189-191, 196-198 |
+| Theory 3.5 Benders: the cut written as in the report (eq:benders_cut, first part) | By LP duality Q(x^v) = sum_k p_k pi_k^T (h_k - T_k x^v), and by the subgradient inequality Q(x) >= sum_k p_k pi_k^T (h_k - T_k x); same symbols p_k, h_k, T_k as the report (pi where the report has mu); called optimality cuts. The form Q(x-hat) + lambda^T (x - x-hat) is not written out here, see `fullnerRebennack2025` eq. (3.10) p. 436 | p. 197 |
 | Theory: single-cut vs multicut | multicut L-shaped, trade-off, rule of thumb | pp. 198-200 |
 | Model: complete recourse / penalty (spillage, slack) variables | complete and relatively complete recourse; penalty variable for feasibility | pp. 113, 193, 423 |
 | Theory 3.6 SDDP: nested Benders as parent of SDDP | nested L-shaped decomposition, NLDS(t,k), fast-forward-fast-back, finite convergence; Pereira and Pinto [1985] | pp. 266-269, Sec. 6.1 |

@@ -149,6 +149,7 @@ None (a review). The only worked example is the illustrative three-stage LP, Exa
 | Theory: cut intercept and gradient; expected cut over realisations | Eqs. (3.2)–(3.5) | pp. 433–434 |
 | Theory / Model: cut slope from LP duals (basis for water values as cut slopes; interpretation is ours) | $\beta=-\pi^\top T_{t-1}$; finitely many dual extreme points | p. 434, eq. (3.7) p. 435 |
 | Theory: cuts valid, tight and finite | Lemma 3.3 | pp. 435–436 |
+| Theory 3.5 Benders: the cut written as value at the trial point plus slope times distance (eq:benders_cut, second part) | Cut = value of the (approximate) expected value function at the trial point + sum_j p_j beta_j^T (x - trial point), with beta_j = -pi_j^T T; multistage notation; called optimality cut in Alg. 3.1. `shapiro2011` pp. 64, 66 (eqs. 2.6, 3.9-3.10) writes the same form with probabilities 1/N and never uses the word Benders. `benders1962` p. 244 has only the general constraint x0 + u^T F(y) - f(y) <= u^T b, no scenarios | eq. (3.10) p. 436; eq. (3.7) p. 435; Alg. 3.1 p. 432 |
 | Theory 3.6: SDDP bounds (deterministic first-stage bound, statistical simulated bound) | Sec. 3.4, eqs. (3.8)–(3.9) | p. 435 |
 | Theory: illustrative example of bounds converging | Example 3.4, Fig. 6 (lower bounds stabilise, estimates oscillate) | pp. 436–438 |
 | Method: policy assessment by large forward simulation, in-sample vs out-of-sample | Sec. 3.7, e.g. 1,000 or 10,000 paths; Remark 3.5 validation vs test | pp. 437–438 |
