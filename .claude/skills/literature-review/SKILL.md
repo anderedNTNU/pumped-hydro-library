@@ -23,7 +23,7 @@ description: Use whenever you plan, draft, rewrite, review or shorten the litera
 
 ## Hard rules
 1. **Never copy.** Blueprints give functions, not sentences. No thesis is open while drafting.
-2. **Never invent.** Every cited claim carries a key from `../pumped-hydro-thesis/references.bib` and says only what the paper supports; check it in `paper.txt`, not only in the note. Record the sentence and page you relied on in the chapter's CHANGES file, and put `% src: <bibkey> p. N` on the same line as every number and every finding in the `.tex`. Facts about our own model and the research questions come only from `knowledge/chapter5-brief.md`. Missing papers go to Zotero first.
+2. **Never invent.** Every cited claim carries a key from the Overleaf version of `references.bib` (CLAUDE.md §5) and says only what the paper supports; check it in `paper.txt`, not only in the note. Record the sentence and page you relied on in the chapter's CHANGES file, and put `% src: <bibkey> p. N` on the same line as every number and every finding in the `.tex`. Facts about our own model and the research questions come only from `knowledge/chapter5-brief.md`. A key that is missing there is reported to the user with the entry text; Claude does not add it (CLAUDE.md §5).
 3. **Draft, don't take over.** Mark drafts `% DRAFT (Claude, date, who)`, log them in `ai-usage.md`, and change only the section asked for.
 4. **Numbers:** at most about 1.5 per 1,000 words, only where the size of an effect carries the point, and only after the comparability caveat.
 5. **Banned words** (`language.md`) never appear; rare words at most once per chapter.
