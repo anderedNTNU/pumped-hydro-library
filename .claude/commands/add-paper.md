@@ -6,7 +6,8 @@ argument-hint: <bibkey> or <path to PDF>
 Add this paper to the library: $ARGUMENTS
 
 1. **Bibkey.** Pull `../pumped-hydro-thesis` and look the paper up in `references.bib`. Use its exact key.
-   - If it is not there and Zotero is running on this machine, add it yourself via the local connector (CLAUDE.md, "Zotero"). Otherwise ask the user to add it to Zotero.
+   - Look it up in the Overleaf version (`git show overleaf/main:references.bib`), not the local working copy (CLAUDE.md §5).
+   - If it is not there, do not add it yourself: give the user the entry text so that they can paste it into `references.bib` in Overleaf, and file the paper with `bibkey_provisional: true` until the key exists.
    - Never make up a key.
    - Grey literature (ENTSO-E, NVE, Statnett, IEA, …) goes in `literature/grey-literature/<bibkey>/`, with `source.pdf` and `source.txt` instead. The rest of the steps are the same.
 

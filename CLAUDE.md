@@ -39,24 +39,20 @@ Write things down **as they happen**; do not wait for `/wrap-up`.
 Keep entries short and factual, and cite with bibkeys (`[lohndorf2013sddp]`). Mark uncertain claims **(unverified)**. Never invent references, page numbers or results.
 
 ## 4. Literature
-- **Bibkeys:** new papers follow Better BibTeX's `auth.lower + year + shorttitle(1,0).lower` (e.g. `lohndorf2013sddp`). Papers already cited keep their existing keys. Always take the key from `../pumped-hydro-thesis/references.bib`; never make one up.
+- **Bibkeys:** new papers follow Better BibTeX's `auth.lower + year + shorttitle(1,0).lower` (e.g. `lohndorf2013sddp`). Papers already cited keep their existing keys. Always take the key from the Overleaf version of `references.bib` (§5); never make one up.
 - **Adding a paper:** follow `/add-paper`.
 - **Generated lists:** `INDEX.md`, `by-method/*.md` and `by-review-section/*/papers.md` are rebuilt from the notes' tags with `bash literature/_tools/regenerate.sh`. Never edit below `<!-- GENERATED BELOW -->` by hand.
 - **Tags:** use only these. To add one, add it here and create the matching `by-method/` file or `by-review-section/` folder in the same commit.
   - `methods:` `deterministic-lp-milp`, `two-stage-stochastic`, `multistage-scenario-trees`, `dynamic-programming`, `sdp`, `sddp-markov-chain`, `sddp-time-series`, `benders-decomposition`, `risk-averse-cvar`, `adp-reinforcement-learning`, `uncertainty-modelling`, `heuristics-simulation`, `hydro-production-function`.
   - `review_sections:` `ldes-seasonal-storage`, `phs-technology`, `electricity-markets`, `price-volatility`, `modelling-phs-plants`, `market-participation`, `reservoir-sizing-capacity`, `research-gap`.
 
-## 5. Zotero
-`references.bib` in the thesis repo is exported automatically from Zotero ("Mitt bibliotek") by Better BibTeX. **Never edit it by hand.**
+## 5. The reference file (`references.bib`)
+`references.bib` lives in Overleaf and the group edits it there **by hand** (decision D-014, 2026-12-04). The Zotero export is **never** committed or pushed to Overleaf.
 
-When Zotero is running on this machine, Claude may add a missing paper itself through the local connector:
-1. **Check it is running.** `curl http://127.0.0.1:23119/connector/ping` must answer "Zotero is running". The local API (`/api/...`) is not enabled, so the library cannot be searched this way.
-2. **Check the library.** POST `{}` to `/connector/getSelectedCollection` and confirm the selected library is "Mitt bibliotek".
-3. **Check for duplicates.** The connector cannot do this, so grep `references.bib` for the DOI and the key first.
-4. **Add the item.** Fetch the metadata from Crossref by DOI. POST `{"sessionID", "uri", "items": [Zotero JSON item]}` to `/connector/saveItems`, with `extra: "Citation Key: <bibkey>"` to pin the key. Success returns 201.
-5. **Push.** Better BibTeX updates `references.bib` within about 10 seconds. Check the diff, then commit and push the thesis repo (§6).
-
-If Zotero is not running, ask the user to add the paper.
+- **Claude does not change `references.bib`** and never stages, commits or pushes it. If an entry is missing or wrong, say so and give the entry text in the chat; Anders puts it into Overleaf himself.
+- **Read the Overleaf version.** Better BibTeX keeps overwriting the local working copy from Zotero ("Mitt bibliotek"), so the local file is not what the report uses. After `git fetch overleaf`, read `git show overleaf/main:references.bib`.
+- **Before a commit in the thesis repo,** restore the local `references.bib` to the Overleaf version, so that a Zotero export cannot slip in. It would delete the hand-typed entries, the comment lines and the Overleaf review comments on entries.
+- **Zotero** is still the group's reference manager, but Claude does not add items to it unless asked. If asked: `curl http://127.0.0.1:23119/connector/ping` must answer "Zotero is running"; POST `{}` to `/connector/getSelectedCollection` and confirm "Mitt bibliotek"; check for duplicates first (the connector cannot edit or delete); POST `{"sessionID", "uri", "items": [...]}` to `/connector/saveItems` with `extra: "Citation Key: <bibkey>"` (201 on success). Write `tex.` fields in Extra without braces.
 
 ## 6. The thesis repo and Overleaf
 `../pumped-hydro-thesis/` is connected **directly to Overleaf over git**:
@@ -65,7 +61,7 @@ If Zotero is not running, ask the user to add the paper.
   - `origin` (GitHub `anderedNTNU/pumped-hydro-thesis`) is a **backup mirror only**.
 - **Pull often:** people write in Overleaf at the same time, so run `git pull --rebase` right before editing a `.tex` file and again right before committing.
 - **Scope:** edit only the chapter(s) the user asked for.
-- **Push:** commit, then `git push`, then `git push origin HEAD:main`. Tell the user which files changed.
+- **Push:** commit, then `git push`, then `git push origin HEAD:main`. Tell the user which files changed. Never include `references.bib` (§5).
 - **Rejected push:** pull and rebase, resolve any conflict with the user, and push again. Never force-push to Overleaf.
 
 ## 7. Writing thesis text

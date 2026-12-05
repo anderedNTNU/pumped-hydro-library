@@ -23,6 +23,6 @@ Wrap up this session so the rest of the group knows what happened. Work through 
 
 7. **Commit and push.**
    - **This repo:** `git add -A`, commit as `session: YYYY-MM-DD <name> <topic>`, then `git push`.
-   - **Thesis repo**, only if `.tex`, figure or `references.bib` files changed: `git pull --rebase`, commit, `git push` (this goes to Overleaf), then `git push origin HEAD:main` (the GitHub backup).
+   - **Thesis repo**, only if `.tex` or figure files changed (never commit `references.bib`, CLAUDE.md §5): `git pull --rebase`, commit, `git push` (this goes to Overleaf), then `git push origin HEAD:main` (the GitHub backup).
 
 8. **Report back** in at most 5 lines: what was saved, and anything the user needs to do.
