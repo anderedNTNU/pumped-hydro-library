@@ -17,7 +17,7 @@ takeaway: "The original monograph on dynamic programming: multi-stage decision p
 
 _The file is a scan of the sixth printing (1972) with recognised text, 365 PDF pages. The text copy has scanning errors (missing spaces, misread symbols in the formulas). In the body, PDF page = printed page + 23 (printed p. 83 is PDF p. 106). The preface has roman page numbers (printed p. viii is PDF p. 7)._
 
-_Read on 2026-12-04 (Claude with Anders): the first pages of the preface (pp. vii–ix) and Chapter III, §§ 3–4 (pp. 83–84). The rest of the book was not read._
+_Read on 2026-12-04 and 2026-12-05 (Claude with Anders): the preface (pp. vii–xi), Chapter I §§ 2–5 (pp. 5–9), § 19 (pp. 30–31) and § 23 (pp. 37–38), Chapter III §§ 1–9 (pp. 81–87) and Chapter V § 2 B (p. 156). The rest of the book was not read._
 
 ## Research question / purpose
 An introduction to the mathematical theory of multi-stage decision processes, for which Bellman coins the term dynamic programming (preface, p. vii).
@@ -39,8 +39,17 @@ None (textbook examples).
 ## Key findings
 - (p. viii) The conventional approach is called enumerative: all the choices are lumped together and the problem becomes one of maximising a function of many variables.
 - (pp. viii–ix) With many variables this is not routine; Bellman calls it the curse of dimensionality, and it gets worse in the stochastic case.
+- (p. 6) Trying every combination of decisions at lattice points is hopeless for many stages: ten values for each of ten decisions already gives 10^10 evaluations.
+- (p. 9) The functions are computed one after the other, starting with the one-stage process, and the solution is a tabulation of these functions; one N-dimensional problem becomes a sequence of N one-dimensional problems.
+- (p. 8) Basic functional equation (6) of the allocation process: the return of N stages is the largest sum of the return of the first stage and the optimal return of the remaining N − 1 stages from the amount that is left.
+- (pp. 30–31) § 19, time-dependent processes: with a return g_k(x,y) and a remaining quantity a_k(x,y) that depend on the stage k, eq. (5) gives f_k(x) = max[g_k(x,y) + f_{k+1}(a_k(x,y))] for k = 1,…,N−1, with f_N(x) = max g_N(x,y) in the last stage. No discount factor and no separate terminal value function.
+- (p. 156) Ch. V § 2 B: future costs are discounted with a fixed ratio a between 0 and 1 for each period; in eq. (7) the ratio multiplies the expected future cost (stochastic inventory problem, unbounded horizon).
+- (pp. 37–38) When the functions are computed on a grid of values of the state, only the values near the optimal next state are needed, which saves memory.
+- (pp. 81–82) Common features of the processes: a system described at each stage by state variables, a choice of decisions at each stage, a decision transforms the state, the past does not matter for future actions.
 - (p. 83) Principle of optimality: whatever the initial state and the first decision, the decisions that remain must be an optimal policy for the state the first decision leads to.
 - (p. 84) Applying the principle gives the basic recurrence relation for the optimal N-stage return.
+
+- **Not found:** the word interpolation (searched the text of the scan for interpolat, polat, erpol, extrapol on 2026-12-05). Labadie (2004, p. 100) credits Bellman (1957) with first suggesting coarse grids with interpolation; this could not be confirmed in the scan.
 
 ## Strengths
 The original source for the principle of optimality and the term dynamic programming.
@@ -52,7 +61,10 @@ Old notation; a modern textbook is easier to read for the method itself.
 | Use in our thesis | What the paper provides | Where in the paper (page/section) |
 |---|---|---|
 | Theory 3.3: dynamic programming | The principle of optimality and the recursion it gives | p. 83 (Ch. III § 3), p. 84 (§ 4) |
-| Theory 3.3: why not evaluate all decision sequences | The enumerative approach and the curse of dimensionality | pp. viii–ix (preface) |
+| Theory 3.3: why not evaluate all decision sequences | The enumerative approach and the curse of dimensionality | pp. viii–ix (preface), p. 6 |
+| Theory 3.3: stages, states, decisions and the recursion | The common features of the processes and the recurrence relation | pp. 81–82, 84–85; p. 9 |
+| Theory 3.3: the recursion (eq:dp_recursion) | The same recursion with stage-dependent return and transition; the discount factor on the future value is in the inventory chapter; a terminal value function after the last stage is not in the pages read | pp. 30–31 (eq. 5), p. 8 (eq. 6), p. 156 (eq. 7) |
+| Theory 3.3: value function on a grid | A grid of state values and tabulated functions; interpolation is **not** in the scan, use `pereira1991` pp. 360–361 or `labadie2004` p. 100 for that | pp. 9, 37–38 |
 
 ## Useful quotes (with page numbers)
 None recorded; see the passages above.
