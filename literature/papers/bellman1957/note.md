@@ -50,7 +50,7 @@ None (textbook examples).
 - (p. 84) Applying the principle gives the basic recurrence relation for the optimal N-stage return.
 - (p. 85) Ch. III § 5, a discrete stochastic process: a decision gives a distribution of next states instead of one next state; the value of a policy is measured by an expected value, and the recurrence relation takes the expected return of the remaining N − 1 stages (eq. 2). Bellman treats only the case where the outcome is known before the next decision is made.
 
-- **Not found:** the word interpolation (searched the text of the scan for interpolat, polat, erpol, extrapol on 2026-12-05). Labadie (2004, p. 100) credits Bellman (1957) with first suggesting coarse grids with interpolation; this could not be confirmed in the scan.
+- **Not found:** the word interpolation. The whole scan was searched on 2026-12-05 (366 PDF pages, about 111,000 recognised words; only the front matter and PDF p. 25 have no recognised text) for interpolation in tolerant spellings, extrapolation, intermediate or neighbouring values and polynomial fitting, with no hit. The book does describe computation on a grid: lattice points (p. 6), tabulation of the functions (pp. 9, 31, 189, 202, 204), an x-grid 0, Δ, 2Δ, … (p. 37) and a fixed grid (p. 203). Labadie (2004, p. 100) credits Bellman (1957) with first suggesting coarse grids with interpolation; this could not be confirmed in the scan. Do not cite Bellman (1957) for interpolation; use `labadie2004` p. 100 or `pereira1991` p. 360.
 
 ## Strengths
 The original source for the principle of optimality and the term dynamic programming.
